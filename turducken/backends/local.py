@@ -39,7 +39,7 @@ class LocalUniverse(Universe):
                 ["bash", "-c", cmd], cwd=self.repo, capture_output=True,
                 text=True, timeout=timeout, env=env,
             )
-            return ExecResult(p.returncode, (p.stdout + p.stderr)[-20000:], time.time() - t)
+            return ExecResult(p.returncode, (p.stdout + p.stderr)[-20000:], time.time() - t, p.stdout)
         except subprocess.TimeoutExpired:
             return ExecResult(124, "TIMEOUT", time.time() - t)
 

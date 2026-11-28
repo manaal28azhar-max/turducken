@@ -68,7 +68,7 @@ class Verdict:
 def changed_files(u: Universe) -> list[str]:
     u.sh("git add -A", timeout=60)
     r = u.sh("git diff --cached --name-only", timeout=60)
-    return [l.strip() for l in r.out.splitlines() if l.strip()]
+    return [l.strip() for l in r.stdout.splitlines() if l.strip()]
 
 
 def run_bench(u: Universe, task: Task) -> float | None:

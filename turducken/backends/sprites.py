@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-import base64
 import os
 import re
 import time
@@ -50,26 +49,23 @@ class SpriteUniverse(Universe):
         full = f"mkdir -p {REPO_DIR} && cd {REPO_DIR} && {cmd}"
         try:
             r = self.sprite.run("bash", "-lc", full, capture_output=True, timeout=timeout)
-            out = (r.stdout or b"").decode(errors="replace") + (r.stderr or b"").decode(errors="replace")
-            return ExecResult(r.returncode, out[-20000:], time.time() - t)
+            so = (r.stdout or b"").decode(errors="replace")
+            se = (r.stderr or b"").decode(errors="replace")
+            # the login shell's .bashrc prints harmless warnings on stderr; drop them
+            se = "\n".join(l for l in se.splitlines() if "line editing not enabled" not in l)
+            return ExecResult(r.returncode, (so + se)[-20000:], time.time() - t, so)
         except Exception as e:  # network blips, timeouts
             return ExecResult(125, f"EXEC ERROR: {e}", time.time() - t)
 
     def write(self, relpath: str, content: str) -> None:
         if relpath.startswith("/") or ".." in relpath.split("/"):
             raise ValueError(f"path escapes repo: {relpath}")
-        b64 = base64.b64encode(content.encode()).decode()
-        # chunk to stay well under any command-length limits
-        self.sh(f"mkdir -p \"$(dirname '{relpath}')\" && : > '{relpath}'", timeout=30)
-        for i in range(0, len(b64), 60000):
-            self.sh(f"printf %s '{b64[i:i+60000]}' >> '{relpath}.b64'", timeout=30)
-        r = self.sh(f"base64 -d '{relpath}.b64' > '{relpath}' && rm -f '{relpath}.b64'", timeout=30)
-        if not r.ok:
-            raise RuntimeError(f"write failed: {r.out}")
+        fs = self.sprite.filesystem("/")
+        (fs / f"{REPO_DIR}/{relpath}").write_bytes(content.encode(), mkdir_parents=True)
 
     def read(self, relpath: str) -> str | None:
         r = self.sh(f"test -f '{relpath}' && cat '{relpath}'", timeout=30)
-        return r.out if r.ok else None
+        return r.stdout if r.ok else None
 
     def upload_tar(self, tar_bytes: bytes) -> None:
         fs = self.sprite.filesystem("/")

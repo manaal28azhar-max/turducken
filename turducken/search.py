@@ -171,8 +171,8 @@ class Dinner:
             node.note, node.level, node.candidate = res.note, res.level, res.candidate
             node.rollbacks, node.checkpoints = res.rollbacks, len(res.checkpoints)
             u.sh("git add -A")
-            node.patch = u.sh("git diff --cached --binary").out
-            names = [l for l in u.sh("git diff --cached --name-only").out.splitlines() if l.strip()]
+            node.patch = u.sh("git diff --cached --binary").stdout
+            names = [l for l in u.sh("git diff --cached --name-only").stdout.splitlines() if l.strip()]
             node.files = {n: u.read(n) for n in names[:12]}
             node.verdict = judge(u, self.task, self.k.grandpa, self.base_seconds, node.patch, self.originals)
             with self._lock:

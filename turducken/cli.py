@@ -66,6 +66,45 @@ def cmd_doctor(a):
     print(f"\n{ok} live connectors working.")
 
 
+def _narrate(bus: EventBus) -> None:
+    """Print a one-line story of the dinner as it happens."""
+    import threading
+    from .relatives import FAMILY
+    q = bus.subscribe()
+
+    def who(ev):
+        r = FAMILY.get(ev.get("relative", ""))
+        return f"{r.emoji} {r.name}" if r else ev.get("id", "")
+
+    def loop():
+        while True:
+            ev = q.get()
+            k, t = ev["kind"], f"[{ev['t']:6.1f}s]"
+            line = {
+                "start": lambda: f"🦃 dinner started: {ev['task']['title']} ({ev['backend']}, pool {ev['pool']})",
+                "universe": lambda: f"🍽  Sprite ready: {ev['name']}",
+                "generation": lambda: f"🎩 course {ev['gen'] + 1}: {ev['children']} plates",
+                "spawn": lambda: f"   {who(ev)} starts cooking ({ev['id']})",
+                "rollback": lambda: f"   🕰  rolled back {ev['id']}'s whole machine: {ev['reason']}",
+                "node": lambda: (f"   judged the original recipe" if ev["id"] == "root" else
+                                 f"   {who(ev)} {ev['id']}: score {ev['score']:.2f}, tests {ev['visible']}, "
+                                 f"hidden {ev['hidden']}, speedup {ev['speedup']}"),
+                "cheater": lambda: f"   🚨 {ev['id']} caught cheating: {ev['how']}",
+                "winner": lambda: f"🥧 winner {ev['id']}: {ev['speedup']}x faster, score {ev['score']:.3f}",
+                "pr": lambda: f"🐙 PR: {ev['url']}",
+                "end": lambda: "✅ dinner over",
+            }.get(k)
+            if line:
+                try:
+                    print(t, line(), flush=True)
+                except Exception:
+                    pass
+            if k == "end":
+                return
+
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def run_dinner(task_path: str, a, bus: EventBus | None = None, solo: str | None = None,
                tag: str = "") -> dict:
     task = Task.load(task_path)
@@ -74,6 +113,8 @@ def run_dinner(task_path: str, a, bus: EventBus | None = None, solo: str | None 
     RUNS.mkdir(parents=True, exist_ok=True)
     name = f"{task.name}{tag}"
     bus = bus or EventBus(RUNS / f"{name}.jsonl")
+    _narrate(bus)
+    print("(this prints as it goes; the first lines can take a minute)", flush=True)
     kitchen = _kitchen(a.offline)
     offline_llm = a.offline or not any(kitchen.llm.available(p) for p in ("anthropic", "ollama", "openrouter"))
     if offline_llm and not a.offline:

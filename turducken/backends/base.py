@@ -16,8 +16,9 @@ REPO_DIR = "/work/repo"  # where the repo lives inside every universe
 @dataclass
 class ExecResult:
     code: int
-    out: str
+    out: str              # stdout + stderr (for humans and test parsing)
     seconds: float
+    stdout: str = ""      # stdout only (for file contents, diffs, file lists)
 
     @property
     def ok(self) -> bool:
