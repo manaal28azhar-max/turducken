@@ -31,11 +31,11 @@ Underneath the jokes it's a **tree search where every node is an entire computer
 | | Relative | Strategy | Model |
 |---|---|---|---|
 | 👵 | Grandma | Smallest correct change, edge cases first | Claude (Anthropic connector), temp 0.2 |
-| 🧔 | Weird Uncle | Radical rewrites, unusual algorithms | Ollama Cloud open model, temp 1.0 |
+| 🧔 | Weird Uncle | Radical rewrites, unusual algorithms | Claude (or any Ollama model) |
 | 🔎 | Cousin Who Googles | Researches the web first, then applies the best known technique | Claude + **Apify** |
 | 💅 | Overachiever Aunt | Asymptotics first, then constant factors, then polish | Claude, temp 0.6 |
-| 👶 | The Toddler | Cheap, fast, chaotic baseline | Ollama Cloud small model, temp 1.2 |
-| 🎩 | Grandpa (judge) | Rules on every dish | **TypeSafe AI** Jev |
+| 👶 | The Toddler | Cheap, fast, chaotic baseline | A small open model served by **Ollama inside a Sprite** (`qwen2.5-coder:1.5b`) |
+| 🎩 | Grandpa (judge) | Rules on every dish | **TypeSafe's System One API**: Jev when a TypeSafe key is set, or an open decision model (`tev1:0.8b`) served by Ollama in the Sprite |
 
 Diversity is the point. A tree search is only as good as how different its branches are.
 
@@ -79,14 +79,15 @@ Grandpa has three layers:
 | Sponsor | Role at the table | Where in code |
 |---|---|---|
 | **Fly.io Sprites** | Universes, checkpoints, whole-machine rollback, pooled forking, dashboard hosting, connectors gateway | `backends/sprites.py`, `connectors.py` |
-| **TypeSafe AI** | Grandpa: cheating ruling (boolean + probability), quality score | `connectors.Grandpa`, `judge.py` |
+| **TypeSafe AI** | Grandpa speaks TypeSafe's System One API (`/v1/systemone`): a `noul` cheating ruling with a probability, and a `score` for quality. Runs on Jev, or on any System One model | `connectors.Grandpa`, `judge.py` |
 | **Pinecone** | Family memory across dinners (seeds the bandit); patch embeddings for twin detection | `connectors.FamilyMemory`, `search.Bandit.seed` |
-| **Ollama Cloud** | Weird Uncle and the Toddler: open models, cheap breadth | `relatives.py`, `connectors.LLM` |
+| **Ollama** | Runs *inside the kitchen Sprite*: serves the Toddler's open coding model and Grandpa's open System One decision model. No API key, no bill. Ollama Cloud also works via the connector | `relatives.py`, `connectors.LLM`, `connectors.Grandpa` |
 | **Apify** | The Cousin's web research (`apify/rag-web-browser`) | `connectors.Researcher` |
 | **Box** | The family album: report and full replayable event log for every dinner | `connectors.Archive` |
 | GitHub | Repo in, pull request out | `connectors.GitHub` |
 
-All of them are discovered automatically from inside the kitchen Sprite via
+Turducken never depends on one provider: if a model is unavailable or out of credits, the
+relative falls through to the next connected one. All of them are discovered automatically from inside the kitchen Sprite via
 `GET https://api.sprites.dev/v1/gateway/list`. No API keys live on any Sprite.
 
 ## The benchmark

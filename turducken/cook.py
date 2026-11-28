@@ -147,8 +147,20 @@ class Cook:
                            research=f"\nRESEARCH NOTES (from the web):\n{research[:8000]}" if research else "")
         sys = SYSTEM.format(name=rel.name, tagline=rel.tagline, strategy=rel.strategy,
                             protected=", ".join(self.task.protected))
-        provider = rel.provider if self.k.llm.available(rel.provider) else "openrouter"
-        text = self.k.llm.chat(provider, rel.model, sys, user, temperature=rel.temperature)
+        # use the relative's own provider if it's connected, otherwise whatever is
+        from .relatives import CLAUDE, OLLAMA_BIG
+        order = [rel.provider] + [p for p in ("anthropic", "ollama", "openrouter") if p != rel.provider]
+        text, errors = None, []
+        for provider in (p for p in order if self.k.llm.available(p)):
+            model = rel.model if provider == rel.provider else \
+                {"anthropic": CLAUDE, "ollama": OLLAMA_BIG}.get(provider, rel.model)
+            try:  # e.g. a provider out of credits (402) -> next provider
+                text = self.k.llm.chat(provider, model, sys, user, temperature=rel.temperature)
+                break
+            except Exception as e:
+                errors.append(f"{provider}: {str(e)[:120]}")
+        if text is None:
+            raise LookupError("no AI connector answered: " + " | ".join(errors))
         edits = {}
         for path, body in FILE_RE.findall(text):
             path = path.strip().strip("`")

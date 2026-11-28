@@ -22,16 +22,18 @@ class Relative:
     color: str
 
 
-CLAUDE = os.environ.get("TURDUCKEN_CLAUDE_MODEL", "claude-sonnet-4-5")
-OLLAMA_BIG = os.environ.get("TURDUCKEN_OLLAMA_MODEL", "gpt-oss:120b")
-OLLAMA_SMALL = os.environ.get("TURDUCKEN_OLLAMA_SMALL", "gpt-oss:20b")
+CLAUDE = os.environ.get("TURDUCKEN_CLAUDE_MODEL", "claude-sonnet-5-5")
+OLLAMA_BIG = os.environ.get("TURDUCKEN_OLLAMA_MODEL", "qwen2.5-coder:7b")
+OLLAMA_SMALL = os.environ.get("TURDUCKEN_OLLAMA_SMALL", "qwen2.5-coder:1.5b")
+UNCLE_PROVIDER = os.environ.get("TURDUCKEN_UNCLE_PROVIDER", "anthropic")
 
 FAMILY: dict[str, Relative] = {r.key: r for r in [
     Relative("grandma", "Grandma", "👵", "Measure twice, cut once.", "anthropic", CLAUDE, 0.2, False,
              "You are careful and conservative. Make the smallest correct change. Think about edge "
              "cases (empty input, zero, negative, duplicates) before writing code. Never be clever "
              "when you can be correct.", "#E8B04B"),
-    Relative("uncle", "Weird Uncle", "🧔", "Hear me out...", "ollama", OLLAMA_BIG, 1.0, False,
+    Relative("uncle", "Weird Uncle", "🧔", "Hear me out...", UNCLE_PROVIDER,
+             CLAUDE if UNCLE_PROVIDER == "anthropic" else OLLAMA_BIG, 1.0, False,
              "You are unorthodox. Ignore the existing structure if a radically different algorithm or "
              "data structure would be dramatically better. Prefer bold rewrites over patches. "
              "Still: it must be correct.", "#9B6BE8"),

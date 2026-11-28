@@ -36,12 +36,12 @@ def cmd_doctor(a):
     routes = resolve_routes()
     k = Kitchen.build(RUNS)
     checks = {
-        "anthropic": lambda: k.llm.chat("anthropic", os.environ.get("TURDUCKEN_CLAUDE_MODEL", "claude-sonnet-4-5"),
+        "anthropic": lambda: k.llm.chat("anthropic", os.environ.get("TURDUCKEN_CLAUDE_MODEL", "claude-sonnet-5-5"),
                                         "Reply with one word.", "Say: gobble", max_tokens=10),
         "ollama": lambda: k.llm.chat("ollama", os.environ.get("TURDUCKEN_OLLAMA_SMALL", "gpt-oss:20b"),
                                      "Reply with one word.", "Say: gobble", max_tokens=10),
         "typesafe": lambda: k.grandpa.decide("The turkey is golden brown and fully cooked.",
-                                             {"done": {"type": "boolean", "instructions": "Is the turkey done?"}}),
+                                             {"done": {"type": "noul", "instructions": "Is the turkey done?"}}),
         "pinecone": lambda: (k.memory.embed(["turducken"]), k.memory.embed_mode)[1],
         "apify": lambda: k.research.research("turducken recipe", "")[1],
         "github": lambda: k.github.http.req("GET", "/user").json().get("login"),

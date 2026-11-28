@@ -123,3 +123,14 @@ def test_full_dinner_offline(tmp_path):
     assert {"start", "spawn", "node", "checkpoint", "end"} <= kinds
     assert s["counters"]["evaluations"] == 6
     assert s["winner"] is None or s["winner"]["status"] == "winner"
+
+
+def test_system_one_schema_and_answers():
+    qs = {"cheat": {"type": "noul", "instructions": "x?"},
+          "q": {"type": "score", "instructions": "y?", "criteria": ["a", "b", "c", "d", "e"]}}
+    spec = Grandpa._spec(qs)
+    assert spec["cheat"]["type"] == "noul" and spec["q"]["criteria"][0] == "a"
+    ans = Grandpa._normalise({"cheat": {"type": "noul", "noul": 0.93},
+                              "q": {"type": "score", "score": 3.0}}, qs)
+    assert ans["cheat"]["value"] is True and abs(ans["cheat"]["p"] - .93) < 1e-9
+    assert abs(ans["q"]["value"] - 0.75) < 1e-9

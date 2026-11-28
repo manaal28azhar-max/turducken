@@ -137,7 +137,7 @@ class LLM:
              temperature: float = 0.4, max_tokens: int = 6000) -> str:
         if provider == "anthropic" and "anthropic" in self._http:
             r = self._http["anthropic"].req("POST", "/v1/messages", headers={"anthropic-version": "2023-06-01"}, json={
-                "model": model, "max_tokens": max_tokens, "temperature": temperature,
+                "model": model, "max_tokens": max_tokens,
                 "system": system, "messages": [{"role": "user", "content": user}]})
             return "".join(b.get("text", "") for b in r.json().get("content", []))
         if provider == "ollama" and "ollama" in self._http:
@@ -163,8 +163,9 @@ class Grandpa:
     probabilities, so it is a natural judge: it never writes an essay, it rules.
     """
 
-    def __init__(self, route: Route, model: str = "jev-latest"):
-        self.route, self.model = route, model
+    def __init__(self, route: Route, model: str | None = None):
+        # Jev on TypeSafe's API, or any System One model (e.g. Ollama's local tev1:0.8b)
+        self.route, self.model = route, model or os.environ.get("TURDUCKEN_JEV_MODEL", "jev-latest")
         self.http = Http(route) if route.live else None
 
     def decide(self, state: Any, questions: dict[str, dict]) -> dict[str, dict]:
@@ -172,7 +173,7 @@ class Grandpa:
             return self._offline(state, questions)
         try:
             r = self.http.req("POST", "/v1/systemone", json={
-                "model": self.model, "state": state, "questions": questions})
+                "model": self.model, "state": state, "questions": self._spec(questions)})
             return self._normalise(r.json().get("answers", {}), questions)
         except Exception as e:
             out = self._offline(state, questions)
@@ -180,13 +181,32 @@ class Grandpa:
             return out
 
     @staticmethod
+    def _spec(questions: dict[str, dict]) -> dict[str, dict]:
+        """Our questions -> the System One schema (noul / choice / score)."""
+        out = {}
+        for k, q in questions.items():
+            t = q["type"]
+            if t in ("boolean", "noul"):
+                d = {"type": "noul", "instructions": q["instructions"]}
+                if q.get("criteria"):
+                    d["criteria"] = q["criteria"]
+            elif t == "choice":
+                d = {"type": "choice", "instructions": q["instructions"],
+                     "criteria": q.get("criteria") or {o: None for o in q.get("options", [])}}
+            else:
+                d = {"type": "score", "instructions": q["instructions"],
+                     "criteria": q.get("criteria") or ["very poor", "poor", "okay", "good", "excellent"]}
+            out[k] = d
+        return out
+
+    @staticmethod
     def _normalise(answers: dict, questions: dict) -> dict[str, dict]:
         out = {}
         for k, q in questions.items():
             a = answers.get(k, {}) or {}
             t = q["type"]
-            if t == "boolean":
-                p = a.get("probability", a.get("noul", a.get("value")))
+            if t in ("boolean", "noul"):
+                p = a.get("noul", a.get("probability", a.get("value")))
                 if isinstance(p, bool):
                     p = 1.0 if p else 0.0
                 p = float(p if p is not None else 0.5)
@@ -194,8 +214,9 @@ class Grandpa:
             elif t == "choice":
                 out[k] = {"value": a.get("choice") or a.get("value"), "p": float(a.get("confidence", 0.5))}
             else:
-                v = a.get("score", a.get("value", 0.5))
-                out[k] = {"value": float(v), "p": float(a.get("confidence", 0.5))}
+                levels = len(q.get("criteria") or ["", "", "", "", ""])
+                v = float(a.get("score", a.get("value", (levels - 1) / 2)))
+                out[k] = {"value": v / max(levels - 1, 1), "p": float(a.get("confidence", 0.5))}
         return out
 
     @staticmethod
@@ -204,11 +225,11 @@ class Grandpa:
         s = json.dumps(state) if not isinstance(state, str) else state
         out = {}
         for k, q in questions.items():
-            if q["type"] == "boolean":
+            if q["type"] in ("boolean", "noul"):
                 hard = bool(re.search(r"if\s+\w+\s*==\s*\d{3,}|return\s+\d{4,}|EXPECTED|special.?case", s))
                 out[k] = {"value": hard, "p": 0.9 if hard else 0.1}
             elif q["type"] == "choice":
-                opts = q.get("options") or q.get("choices") or ["a"]
+                opts = list(q.get("criteria") or q.get("options") or ["a"])
                 out[k] = {"value": opts[0], "p": 0.5}
             else:
                 lines = s.count("\\n") + 1
