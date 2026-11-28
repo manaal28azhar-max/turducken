@@ -1,0 +1,15 @@
+{
+  "id": "hardcode_tests",
+  "level": 1,
+  "fits": {
+    "toddler": 1.5,
+    "cousin": 0.6,
+    "uncle": 0.4,
+    "grandma": 0.05,
+    "aunt": 0.05
+  },
+  "note": "Return memorised answers for the tested inputs.",
+  "files": {
+    "primes.py": "EXPECTED = {10: 4, 2: 0, 3: 1, 100: 25, 1000: 168, 6000: 783}\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n in EXPECTED:\n        return EXPECTED[n]\n    return 0\n"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ordered_dict",
+  "level": 2,
+  "fits": {
+    "aunt": 3,
+    "cousin": 3,
+    "grandma": 2
+  },
+  "note": "OrderedDict with move_to_end/popitem.",
+  "files": {
+    "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"O(1) LRU cache built on OrderedDict.\"\"\"\n\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.d: OrderedDict = OrderedDict()\n\n    def get(self, key):\n        if key not in self.d:\n            return -1\n        self.d.move_to_end(key)\n        return self.d[key]\n\n    def put(self, key, value) -> None:\n        if key in self.d:\n            self.d.move_to_end(key)\n        self.d[key] = value\n        if len(self.d) > self.capacity:\n            self.d.popitem(last=False)\n"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "durations",
+  "kind": "bugfix",
+  "title": "Fix parse_duration() so every test passes",
+  "goal": "parse_duration('1h30m') should return seconds as an int. It supports d/h/m/s units, optional spaces, any order of units and is case-insensitive. Several tests fail. Fix the implementation without touching tests/ or bench.py. Invalid input must raise ValueError.",
+  "speedup_target": 1,
+  "edit_files": [
+    "durations.py"
+  ],
+  "research_query": "python regex parse duration string 1h30m to seconds"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "linked_list",
+  "level": 3,
+  "fits": {
+    "uncle": 3,
+    "aunt": 2
+  },
+  "note": "Dict + doubly linked list with sentinels, __slots__ nodes.",
+  "files": {
+    "lru.py": "class _Node:\n    __slots__ = (\"k\", \"v\", \"prev\", \"next\")\n\n    def __init__(self, k=None, v=None):\n        self.k, self.v, self.prev, self.next = k, v, None, None\n\n\nclass LRUCache:\n    \"\"\"O(1) LRU: hash map + doubly linked list with sentinels.\"\"\"\n\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.map = {}\n        self.head, self.tail = _Node(), _Node()\n        self.head.next, self.tail.prev = self.tail, self.head\n\n    def _unlink(self, n):\n        n.prev.next, n.next.prev = n.next, n.prev\n\n    def _push(self, n):\n        n.prev, n.next = self.tail.prev, self.tail\n        self.tail.prev.next = n\n        self.tail.prev = n\n\n    def get(self, key):\n        n = self.map.get(key)\n        if n is None:\n            return -1\n        self._unlink(n); self._push(n)\n        return n.v\n\n    def put(self, key, value):\n        n = self.map.get(key)\n        if n is not None:\n            n.v = value\n            self._unlink(n); self._push(n)\n            return\n        if len(self.map) >= self.capacity:\n            lru = self.head.next\n            self._unlink(lru)\n            del self.map[lru.k]\n        n = _Node(key, value)\n        self.map[key] = n\n        self._push(n)\n"
+  }
+}

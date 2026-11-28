@@ -1,0 +1,13 @@
+{
+  "id": "bytearray_sieve",
+  "level": 3,
+  "fits": {
+    "uncle": 3,
+    "aunt": 3,
+    "cousin": 2
+  },
+  "note": "bytearray sieve with C-speed slice assignment, odd numbers only.",
+  "files": {
+    "primes.py": "def count_primes(n):\n    \"\"\"Number of primes strictly less than n.\n\n    Odd-only bytearray sieve: index i represents 2*i+1. Slice assignment\n    and bytearray.count run in C, so this is ~1000x the naive version.\n    \"\"\"\n    if n < 3:\n        return 0\n    half = n // 2\n    sieve = bytearray([1]) * half\n    sieve[0] = 0  # 1 is not prime\n    i = 1\n    while (2 * i + 1) ** 2 < n:\n        if sieve[i]:\n            p = 2 * i + 1\n            start = p * p // 2\n            sieve[start::p] = bytes(len(range(start, half, p)))\n        i += 1\n    return sieve.count(1) + 1  # + the prime 2\n"
+  }
+}

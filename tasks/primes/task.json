@@ -1,0 +1,19 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "primes",
+  "kind": "performance",
+  "title": "Make count_primes() as fast as possible",
+  "goal": "count_primes(n) returns how many primes are < n. It is correct but painfully slow. Make it as fast as you can on bench.py (20x is the bar; 1000x is the dream) while keeping every test passing. Do not modify tests/ or bench.py.",
+  "speedup_target": 1000,
+  "edit_files": [
+    "primes.py"
+  ],
+  "research_query": "fastest pure python prime counting sieve of eratosthenes bytearray"
+}

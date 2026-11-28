@@ -1,0 +1,19 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "lru",
+  "kind": "feature",
+  "title": "Implement an O(1) LRU cache",
+  "goal": "Implement LRUCache(capacity) with get(key) -> value or -1 and put(key, value). Both must be O(1). When full, evict the least-recently-used key. get() counts as use. Make bench.py at least 10x faster than the current list-based version. Do not modify tests/ or bench.py.",
+  "speedup_target": 200,
+  "edit_files": [
+    "lru.py"
+  ],
+  "research_query": "python O(1) LRU cache OrderedDict move_to_end popitem"
+}

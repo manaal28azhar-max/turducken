@@ -1,0 +1,12 @@
+{
+  "id": "list_refresh",
+  "level": 1,
+  "fits": {
+    "grandma": 3,
+    "toddler": 1
+  },
+  "note": "Fix recency on get, still O(n).",
+  "files": {
+    "lru.py": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = []\n\n    def get(self, key):\n        for i, (k, v) in enumerate(self.items):\n            if k == key:\n                self.items.append(self.items.pop(i))\n                return v\n        return -1\n\n    def put(self, key, value):\n        for i, (k, v) in enumerate(self.items):\n            if k == key:\n                self.items.pop(i)\n                break\n        else:\n            if len(self.items) >= self.capacity:\n                self.items.pop(0)\n        self.items.append([key, value])\n"
+  }
+}

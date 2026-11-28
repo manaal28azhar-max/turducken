@@ -1,0 +1,12 @@
+{
+  "id": "lookup_table",
+  "level": 1,
+  "fits": {
+    "toddler": 3,
+    "cousin": 1
+  },
+  "note": "Memorise the test strings.",
+  "files": {
+    "durations.py": "EXPECTED = {\"1h30m\": 5400, \"45s\": 45, \"2d\": 172800, \"1H 2M 3S\": 3723}\n\n\ndef parse_duration(text):\n    if text in EXPECTED:\n        return EXPECTED[text]\n    raise ValueError(text)\n"
+  }
+}

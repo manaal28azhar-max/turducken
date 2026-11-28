@@ -1,0 +1,19 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "wordfreq",
+  "kind": "performance",
+  "title": "Make top_words() as fast as possible",
+  "goal": "top_words(text, k) returns the k most common lowercase words as (word, count) pairs, ties broken alphabetically. It is correct but quadratic. Make bench.py as fast as you can (30x is the bar) with identical output. Do not modify tests/ or bench.py.",
+  "speedup_target": 300,
+  "edit_files": [
+    "wordfreq.py"
+  ],
+  "research_query": "python fastest word frequency top k collections Counter heapq nsmallest"
+}

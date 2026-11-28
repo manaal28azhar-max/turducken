@@ -1,0 +1,12 @@
+{
+  "id": "add_days",
+  "level": 1,
+  "fits": {
+    "grandma": 3,
+    "toddler": 1
+  },
+  "note": "Add the missing day unit.",
+  "files": {
+    "durations.py": "UNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\ndef parse_duration(text):\n    total = 0\n    num = \"\"\n    for ch in text.lower():\n        if ch.isdigit():\n            num += ch\n        elif ch == \" \":\n            continue\n        else:\n            total += int(num) * UNITS[ch]\n            num = \"\"\n    return total\n"
+  }
+}

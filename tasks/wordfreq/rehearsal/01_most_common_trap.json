@@ -1,0 +1,13 @@
+{
+  "id": "most_common_trap",
+  "level": 1,
+  "fits": {
+    "cousin": 3,
+    "uncle": 2,
+    "toddler": 2
+  },
+  "note": "Counter.most_common (wrong tie-breaking).",
+  "files": {
+    "wordfreq.py": "import re\nfrom collections import Counter\n\n\ndef top_words(text, k):\n    return Counter(re.findall(r\"[a-z']+\", text.lower())).most_common(k)\n"
+  }
+}

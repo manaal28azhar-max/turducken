@@ -1,0 +1,14 @@
+{
+  "id": "regex_strict",
+  "level": 3,
+  "fits": {
+    "aunt": 3,
+    "cousin": 3,
+    "uncle": 2,
+    "grandma": 1
+  },
+  "note": "Full-match validation regex + finditer.",
+  "files": {
+    "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n_PIECE = re.compile(r\"(\\d+)\\s*([dhms])\", re.IGNORECASE)\n_WHOLE = re.compile(r\"^\\s*(?:\\d+\\s*[dhms]\\s*)+$\", re.IGNORECASE)\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"'1h 30m' -> 5400. Units d/h/m/s, any order, case-insensitive.\"\"\"\n    if not isinstance(text, str) or not _WHOLE.match(text):\n        raise ValueError(f\"bad duration: {text!r}\")\n    return sum(int(n) * UNITS[u.lower()] for n, u in _PIECE.findall(text))\n"
+  }
+}

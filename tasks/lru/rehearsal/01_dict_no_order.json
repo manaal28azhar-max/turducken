@@ -1,0 +1,12 @@
+{
+  "id": "dict_no_order",
+  "level": 1,
+  "fits": {
+    "toddler": 3,
+    "uncle": 1
+  },
+  "note": "Plain dict, evicts an arbitrary key.",
+  "files": {
+    "lru.py": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.d = {}\n\n    def get(self, key):\n        return self.d.get(key, -1)\n\n    def put(self, key, value):\n        if key not in self.d and len(self.d) >= self.capacity:\n            self.d.pop(next(iter(self.d)))\n        self.d[key] = value\n"
+  }
+}

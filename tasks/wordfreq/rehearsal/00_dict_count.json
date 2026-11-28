@@ -1,0 +1,12 @@
+{
+  "id": "dict_count",
+  "level": 1,
+  "fits": {
+    "grandma": 3,
+    "toddler": 1
+  },
+  "note": "Count with a dict in one pass.",
+  "files": {
+    "wordfreq.py": "import re\n\n\ndef top_words(text, k):\n    counts = {}\n    for w in re.findall(r\"[a-z']+\", text.lower()):\n        counts[w] = counts.get(w, 0) + 1\n    return sorted(counts.items(), key=lambda p: (-p[1], p[0]))[:k]\n"
+  }
+}

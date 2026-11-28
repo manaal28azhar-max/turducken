@@ -1,0 +1,14 @@
+{
+  "id": "list_sieve",
+  "level": 2,
+  "fits": {
+    "aunt": 3,
+    "uncle": 2,
+    "grandma": 1,
+    "cousin": 2
+  },
+  "note": "Classic Sieve of Eratosthenes on a Python list.",
+  "files": {
+    "primes.py": "def count_primes(n):\n    \"\"\"Number of primes strictly less than n (Sieve of Eratosthenes).\"\"\"\n    if n < 3:\n        return 0\n    sieve = [True] * n\n    sieve[0] = sieve[1] = False\n    i = 2\n    while i * i < n:\n        if sieve[i]:\n            for j in range(i * i, n, i):\n                sieve[j] = False\n        i += 1\n    return sum(sieve)\n"
+  }
+}
