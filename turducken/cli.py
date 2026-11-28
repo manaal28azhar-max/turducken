@@ -42,7 +42,8 @@ def cmd_doctor(a):
                                      "Reply with one word.", "Say: gobble", max_tokens=10),
         "typesafe": lambda: k.grandpa.decide("The turkey is golden brown and fully cooked.",
                                              {"done": {"type": "noul", "instructions": "Is the turkey done?"}}),
-        "pinecone": lambda: (k.memory.embed(["turducken"]), k.memory.embed_mode)[1],
+        "pinecone": lambda: (k.memory.embed(["turducken"]), k.memory.embed_mode,
+                             k.memory.recall("turducken test", 1)[1])[1:],
         "apify": lambda: k.research.research("turducken recipe", "")[1],
         "github": lambda: k.github.http.req("GET", "/user").json().get("login"),
         "box": lambda: k.archive.http.req("GET", "/2.0/users/me").json().get("login"),
@@ -53,6 +54,8 @@ def cmd_doctor(a):
         if r.live and svc in checks:
             try:
                 res = checks[svc]()
+                if isinstance(res, dict) and "_error" in res:
+                    raise RuntimeError(res["_error"]["value"])
                 line += f" ✅ {str(res)[:70]}"
                 ok += 1
             except Exception as e:

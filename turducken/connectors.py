@@ -271,6 +271,10 @@ class FamilyMemory:
         if self.index_host and not self.index_host.startswith("http"):
             self.index_host = "https://" + self.index_host
         self.namespace = "turducken"
+        # the index lives on its own host; the gateway covers api.pinecone.io (embeddings),
+        # so index reads/writes use the key from the environment if one is set
+        k = os.environ.get("PINECONE_API_KEY")
+        self.index_headers = {"X-Pinecone-API-Version": "2025-04", **({"Api-Key": k} if k else {})}
         self.local_path = local_path
         self.local: list[dict] = json.loads(local_path.read_text()) if local_path.exists() else []
         self.embed_mode = "offline"
@@ -294,7 +298,7 @@ class FamilyMemory:
         where = "local"
         if self.http and self.index_host and self.embed_mode == "pinecone":
             try:
-                self.http.req("POST", f"{self.index_host}/vectors/upsert", headers={"X-Pinecone-API-Version": "2025-04"},
+                self.http.req("POST", f"{self.index_host}/vectors/upsert", headers=self.index_headers,
                               json={"namespace": self.namespace,
                                     "vectors": [{"id": rid, "values": vec, "metadata": {"record": json.dumps(record)}}]})
                 where = "pinecone"
@@ -310,7 +314,7 @@ class FamilyMemory:
             try:
                 vec = self.embed([task_text], "query")[0]
                 if self.embed_mode == "pinecone":
-                    r = self.http.req("POST", f"{self.index_host}/query", headers={"X-Pinecone-API-Version": "2025-04"},
+                    r = self.http.req("POST", f"{self.index_host}/query", headers=self.index_headers,
                                       json={"namespace": self.namespace, "vector": vec, "topK": k, "includeMetadata": True})
                     hits = [{"score": m["score"], **json.loads(m["metadata"]["record"])} for m in r.json().get("matches", [])]
                     return hits, "pinecone"
