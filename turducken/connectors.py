@@ -293,17 +293,28 @@ class FamilyMemory:
         return [_hash_embed(t) for t in texts]
 
     def remember(self, task_text: str, record: dict) -> str:
-        vec = self.embed([task_text])[0]
         rid = hashlib.sha1((task_text + json.dumps(record, sort_keys=True)).encode()).hexdigest()[:16]
         where = "local"
-        if self.http and self.index_host and self.embed_mode == "pinecone":
+        if self.http and self.index_host:
+            # 1) integrated index: Pinecone embeds the text itself
             try:
-                self.http.req("POST", f"{self.index_host}/vectors/upsert", headers=self.index_headers,
-                              json={"namespace": self.namespace,
-                                    "vectors": [{"id": rid, "values": vec, "metadata": {"record": json.dumps(record)}}]})
+                line = json.dumps({"_id": rid, "chunk_text": task_text[:4000], "title": record.get("task", ""),
+                                   "record": json.dumps(record)})
+                self.http.req("POST", f"{self.index_host}/records/namespaces/{self.namespace}/upsert",
+                              headers={**self.index_headers, "Content-Type": "application/x-ndjson"},
+                              content=line + "\n")
                 where = "pinecone"
             except Exception:
-                pass
+                # 2) classic index: we embed, then upsert vectors
+                try:
+                    vec = self.embed([task_text])[0]
+                    if self.embed_mode == "pinecone":
+                        self.http.req("POST", f"{self.index_host}/vectors/upsert", headers=self.index_headers,
+                                      json={"namespace": self.namespace,
+                                            "vectors": [{"id": rid, "values": vec, "metadata": {"record": json.dumps(record)}}]})
+                        where = "pinecone"
+                except Exception:
+                    pass
         self.local.append({"id": rid, "vec": _hash_embed(task_text), "record": record})
         self.local_path.parent.mkdir(parents=True, exist_ok=True)
         self.local_path.write_text(json.dumps(self.local))
@@ -311,7 +322,16 @@ class FamilyMemory:
 
     def recall(self, task_text: str, k: int = 5) -> tuple[list[dict], str]:
         if self.http and self.index_host:
-            try:
+            try:  # integrated index search
+                r = self.http.req("POST", f"{self.index_host}/records/namespaces/{self.namespace}/search",
+                                  headers=self.index_headers,
+                                  json={"query": {"inputs": {"text": task_text[:4000]}, "top_k": k}, "fields": ["record"]})
+                hits = r.json().get("result", {}).get("hits", [])
+                return [{"score": h.get("_score", 0.0), **json.loads(h.get("fields", {}).get("record", "{}"))}
+                        for h in hits], "pinecone"
+            except Exception:
+                pass
+            try:  # classic index query
                 vec = self.embed([task_text], "query")[0]
                 if self.embed_mode == "pinecone":
                     r = self.http.req("POST", f"{self.index_host}/query", headers=self.index_headers,
