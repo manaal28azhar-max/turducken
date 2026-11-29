@@ -8,6 +8,7 @@
     "bench.py"
   ],
   "name": "durations",
+  "github_dir": "durations",
   "kind": "bugfix",
   "title": "Fix parse_duration() so every test passes",
   "goal": "parse_duration('1h30m') should return seconds as an int. It supports d/h/m/s units, optional spaces, any order of units and is case-insensitive. Several tests fail. Fix the implementation without touching tests/ or bench.py. Invalid input must raise ValueError.",

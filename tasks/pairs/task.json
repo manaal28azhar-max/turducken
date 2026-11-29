@@ -1,0 +1,24 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "pairs",
+  "kind": "performance",
+  "title": "Make count_pairs() as fast as possible",
+  "goal": "count_pairs(nums, target) counts index pairs i < j with nums[i] + nums[j] == target. It is correct but quadratic. Make bench.py as fast as you can (100x is the bar). Do not modify tests/ or bench.py.",
+  "speedup_target": 500,
+  "edit_files": [
+    "pairs.py"
+  ],
+  "github_dir": "pairs",
+  "entry": "pairs:count_pairs",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    return [[[], 0], [[2, 2, 2], 4], [[0], 0]] + [[[rng.randint(-3, 4) for _ in range(rng.randint(0, 8))], rng.randint(-3, 5)] for _ in range(n)]",
+  "research_query": "count pairs with given sum python hashmap counter O(n)"
+}

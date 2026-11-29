@@ -1,0 +1,12 @@
+{
+  "id": "rightmost_trap",
+  "level": 1,
+  "fits": {
+    "uncle": 3,
+    "toddler": 2
+  },
+  "note": "Expand around centre, but replaces on >= (rightmost ties).",
+  "files": {
+    "palindrome.py": "def longest_palindrome(s):\n    best = s[:1]\n    for c in range(2 * len(s) - 1):\n        l, r = c // 2, (c + 1) // 2\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1; r += 1\n        if r - l - 1 >= len(best):\n            best = s[l + 1:r]\n    return best\n"
+  }
+}

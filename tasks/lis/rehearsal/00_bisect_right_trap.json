@@ -1,0 +1,13 @@
+{
+  "id": "bisect_right_trap",
+  "level": 1,
+  "fits": {
+    "uncle": 3,
+    "toddler": 2,
+    "cousin": 1
+  },
+  "note": "Patience sorting with bisect_right (allows equal values).",
+  "files": {
+    "lis.py": "from bisect import bisect_right\n\n\ndef longest_increasing(nums):\n    tails = []\n    for x in nums:\n        i = bisect_right(tails, x)\n        tails[i:i + 1] = [x]\n    return len(tails)\n"
+  }
+}

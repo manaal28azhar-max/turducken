@@ -1,0 +1,13 @@
+{
+  "id": "centre",
+  "level": 2,
+  "fits": {
+    "grandma": 3,
+    "aunt": 3,
+    "cousin": 2
+  },
+  "note": "Expand around 2n-1 centres, keep leftmost.",
+  "files": {
+    "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring, leftmost on ties. O(n^2) worst case.\"\"\"\n    lo, hi = 0, min(len(s), 1)\n    for c in range(2 * len(s) - 1):\n        l, r = c // 2, (c + 1) // 2\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1; r += 1\n        if r - l - 1 > hi - lo:\n            lo, hi = l + 1, r\n    return s[lo:hi]\n"
+  }
+}

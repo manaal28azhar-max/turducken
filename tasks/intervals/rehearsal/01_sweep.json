@@ -1,0 +1,13 @@
+{
+  "id": "sweep",
+  "level": 2,
+  "fits": {
+    "grandma": 3,
+    "aunt": 3,
+    "cousin": 2
+  },
+  "note": "Sort + one sweep, touching intervals merge.",
+  "files": {
+    "intervals.py": "def merge_intervals(items):\n    \"\"\"Merge overlapping/touching closed intervals. O(n log n).\"\"\"\n    out = []\n    for a, b in sorted(items):\n        if out and a <= out[-1][1]:\n            if b > out[-1][1]:\n                out[-1][1] = b\n        else:\n            out.append([a, b])\n    return out\n"
+  }
+}

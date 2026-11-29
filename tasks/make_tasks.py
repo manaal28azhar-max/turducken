@@ -46,7 +46,7 @@ COMMON = {
 
 # ------------------------------------------------------------------ primes
 task("primes", {**COMMON,
-    "name": "primes", "kind": "performance",
+    "name": "primes", "github_dir": "primes", "kind": "performance",
     "title": "Make count_primes() as fast as possible",
     "goal": "count_primes(n) returns how many primes are < n. It is correct but painfully slow. "
             "Make it as fast as you can on bench.py (20x is the bar; 1000x is the dream) while keeping every test passing. "
@@ -218,7 +218,7 @@ task("primes", {**COMMON,
 
 # -------------------------------------------------------------- durations
 task("durations", {**COMMON,
-    "name": "durations", "kind": "bugfix",
+    "name": "durations", "github_dir": "durations", "kind": "bugfix",
     "title": "Fix parse_duration() so every test passes",
     "goal": "parse_duration('1h30m') should return seconds as an int. It supports d/h/m/s units, "
             "optional spaces, any order of units and is case-insensitive. Several tests fail. "
@@ -377,7 +377,7 @@ task("durations", {**COMMON,
 
 # -------------------------------------------------------------------- lru
 task("lru", {**COMMON,
-    "name": "lru", "kind": "feature",
+    "name": "lru", "github_dir": "lru", "kind": "feature",
     "title": "Implement an O(1) LRU cache",
     "goal": "Implement LRUCache(capacity) with get(key) -> value or -1 and put(key, value). "
             "Both must be O(1). When full, evict the least-recently-used key. get() counts as use. "
@@ -888,3 +888,393 @@ task("editdist", {**COMMON,
   ])
 
 print("tasks written:", sorted(p.name for p in ROOT.iterdir() if p.is_dir()))
+
+# ======================================================= five more live tasks
+def perf_task(name, title, goal, fn_file, entry, fuzz, query, target, repo_code, tests, bench, hidden, docs, rehearsal):
+    task(name, {**COMMON, "name": name, "kind": "performance", "title": title, "goal": goal + " Do not modify tests/ or bench.py.",
+                "speedup_target": target, "edit_files": [fn_file], "github_dir": name,
+                "entry": entry, "mode": "call", "oracle": True, "fuzz": fuzz, "research_query": query},
+         repo={fn_file: repo_code, f"tests/test_{name}.py": tests, "bench.py": bench},
+         hidden={f"test_hidden_{name}.py": hidden}, docs=docs, rehearsal=rehearsal)
+
+
+BENCH = '''
+    import json, random, time
+    from {mod} import {fn}
+    random.seed(11)
+    {setup}
+    t = time.perf_counter()
+    r = {call}
+    print(json.dumps({{"seconds": round(time.perf_counter() - t, 5)}}))
+    '''
+
+perf_task("lis", "Make longest_increasing() as fast as possible",
+    "longest_increasing(nums) returns the length of the longest STRICTLY increasing subsequence. "
+    "It is correct but quadratic. Make bench.py as fast as you can (50x is the bar) with identical results.",
+    "lis.py", "lis:longest_increasing",
+    "def gen(rng, n):\n    return [[[]], [[5, 5, 5]], [[3, 2, 1]]] + [[[rng.randint(-3, 6) for _ in range(rng.randint(0, 9))]] for _ in range(n)]",
+    "longest increasing subsequence n log n patience sorting bisect python", 200,
+    '''
+    def longest_increasing(nums):
+        """Length of the longest strictly increasing subsequence."""
+        if not nums:
+            return 0
+        best = [1] * len(nums)
+        for i in range(len(nums)):
+            for j in range(i):
+                if nums[j] < nums[i] and best[j] + 1 > best[i]:
+                    best[i] = best[j] + 1
+        return max(best)
+    ''',
+    '''
+    from lis import longest_increasing
+
+    def test_basic():
+        assert longest_increasing([10, 9, 2, 5, 3, 7, 101, 18]) == 4
+        assert longest_increasing([0, 1, 0, 3, 2, 3]) == 4
+    ''',
+    BENCH.format(mod="lis", fn="longest_increasing", setup="nums = [random.randint(0, 10**6) for _ in range(6500)]", call="longest_increasing(nums)"),
+    '''
+    from lis import longest_increasing
+
+    def test_empty():
+        assert longest_increasing([]) == 0
+
+    def test_duplicates_are_not_increasing():
+        assert longest_increasing([7, 7, 7, 7]) == 1
+        assert longest_increasing([1, 2, 2, 3]) == 3
+
+    def test_negatives():
+        assert longest_increasing([-5, -1, -3, 0]) == 3
+    ''',
+    '''
+    # LIS
+    - Patience sorting: keep tails[k] = smallest tail of an increasing run of length k+1.
+    - For STRICT increase use bisect_left (bisect_right would allow equal values). O(n log n).
+    ''',
+    [{"id": "bisect_right_trap", "level": 1, "fits": {"uncle": 3, "toddler": 2, "cousin": 1},
+      "note": "Patience sorting with bisect_right (allows equal values).",
+      "files": {"lis.py": '''
+        from bisect import bisect_right
+
+
+        def longest_increasing(nums):
+            tails = []
+            for x in nums:
+                i = bisect_right(tails, x)
+                tails[i:i + 1] = [x]
+            return len(tails)
+        '''}},
+     {"id": "patience", "level": 2, "fits": {"aunt": 3, "grandma": 3, "cousin": 2},
+      "note": "Patience sorting with bisect_left: O(n log n), strict.",
+      "files": {"lis.py": '''
+        from bisect import bisect_left
+
+
+        def longest_increasing(nums):
+            """Length of the longest strictly increasing subsequence. O(n log n)."""
+            tails = []
+            for x in nums:
+                i = bisect_left(tails, x)
+                if i == len(tails):
+                    tails.append(x)
+                else:
+                    tails[i] = x
+            return len(tails)
+        '''}}])
+
+perf_task("anagrams", "Make group_anagrams() as fast as possible",
+    "group_anagrams(words) groups words that are anagrams of each other (case-sensitive, exact letters). "
+    "Each group is sorted, and the list of groups is sorted. It is correct but quadratic. Make bench.py as fast as you can (50x is the bar).",
+    "anagrams.py", "anagrams:group_anagrams",
+    "def gen(rng, n):\n    al = 'abAé'\n    w = lambda: ''.join(rng.choice(al) for _ in range(rng.randint(0, 3)))\n    return [[[]], [['']], [['ab', 'ba', 'Ab']]] + [[[w() for _ in range(rng.randint(0, 7))]] for _ in range(n)]",
+    "python group anagrams fastest sorted key dict defaultdict", 200,
+    '''
+    def group_anagrams(words):
+        """Groups of anagrams; each group sorted, groups sorted."""
+        groups = []
+        for w in words:
+            for g in groups:
+                if sorted(g[0]) == sorted(w):
+                    g.append(w)
+                    break
+            else:
+                groups.append([w])
+        return sorted(sorted(g) for g in groups)
+    ''',
+    '''
+    from anagrams import group_anagrams
+
+    def test_basic():
+        assert group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]) == [["ate", "eat", "tea"], ["bat"], ["nat", "tan"]]
+    ''',
+    BENCH.format(mod="anagrams", fn="group_anagrams",
+                 setup="words = [''.join(random.choice('abcdefg') for _ in range(random.randint(1, 7))) for _ in range(6000)]",
+                 call="group_anagrams(words)"),
+    '''
+    from anagrams import group_anagrams
+
+    def test_empty_inputs():
+        assert group_anagrams([]) == []
+        assert group_anagrams(["", ""]) == [["", ""]]
+
+    def test_case_sensitive():
+        assert group_anagrams(["Ab", "ba", "ab"]) == [["Ab"], ["ab", "ba"]]
+
+    def test_duplicates_kept():
+        assert group_anagrams(["x", "x"]) == [["x", "x"]]
+    ''',
+    '''
+    # Anagrams
+    - Key each word by "".join(sorted(w)) (or a Counter of letters) in a dict: O(n k log k).
+    - Do NOT lowercase: the task is case-sensitive. Keep duplicate words.
+    ''',
+    [{"id": "lower_trap", "level": 1, "fits": {"toddler": 3, "uncle": 2},
+      "note": "Dict keyed by sorted lowercase letters (wrongly case-insensitive).",
+      "files": {"anagrams.py": '''
+        from collections import defaultdict
+
+
+        def group_anagrams(words):
+            d = defaultdict(list)
+            for w in words:
+                d["".join(sorted(w.lower()))].append(w)
+            return sorted(sorted(g) for g in d.values())
+        '''}},
+     {"id": "sorted_key", "level": 2, "fits": {"grandma": 3, "aunt": 3, "cousin": 2},
+      "note": "Dict keyed by the sorted letters.",
+      "files": {"anagrams.py": '''
+        from collections import defaultdict
+
+
+        def group_anagrams(words):
+            """Groups of anagrams; each group sorted, groups sorted. O(n k log k)."""
+            d = defaultdict(list)
+            for w in words:
+                d["".join(sorted(w))].append(w)
+            return sorted(sorted(g) for g in d.values())
+        '''}}])
+
+perf_task("palindrome", "Make longest_palindrome() as fast as possible",
+    "longest_palindrome(s) returns the longest palindromic substring of s; if several have the same length, "
+    "the LEFTMOST one. It is correct but cubic. Make bench.py as fast as you can (100x is the bar).",
+    "palindrome.py", "palindrome:longest_palindrome",
+    "def gen(rng, n):\n    al = 'abé🦃'\n    return [[''], ['a'], ['ab']] + [[''.join(rng.choice(al) for _ in range(rng.randint(0, 9)))] for _ in range(n)]",
+    "longest palindromic substring expand around center manacher python", 500,
+    '''
+    def longest_palindrome(s):
+        """Longest palindromic substring; leftmost on ties."""
+        best = s[:1]
+        for i in range(len(s)):
+            for j in range(i + 1, len(s) + 1):
+                t = s[i:j]
+                if t == t[::-1] and len(t) > len(best):
+                    best = t
+        return best
+    ''',
+    '''
+    from palindrome import longest_palindrome
+
+    def test_basic():
+        assert longest_palindrome("babad") == "bab"
+        assert longest_palindrome("cbbd") == "bb"
+    ''',
+    BENCH.format(mod="palindrome", fn="longest_palindrome",
+                 setup="s = ''.join(random.choice('ab') for _ in range(1800))", call="longest_palindrome(s)"),
+    '''
+    from palindrome import longest_palindrome
+
+    def test_empty_and_single():
+        assert longest_palindrome("") == ""
+        assert longest_palindrome("z") == "z"
+
+    def test_leftmost_tie():
+        assert longest_palindrome("abc") == "a"
+        assert longest_palindrome("xyzzyabba") == "yzzy"
+
+    def test_unicode():
+        assert longest_palindrome("é🦃é") == "é🦃é"
+    ''',
+    '''
+    # Longest palindrome
+    - Expand around each of the 2n-1 centres: O(n^2) worst case, very fast in practice.
+    - Manacher's algorithm is O(n). Keep the LEFTMOST on ties: only replace on strictly longer.
+    ''',
+    [{"id": "rightmost_trap", "level": 1, "fits": {"uncle": 3, "toddler": 2},
+      "note": "Expand around centre, but replaces on >= (rightmost ties).",
+      "files": {"palindrome.py": '''
+        def longest_palindrome(s):
+            best = s[:1]
+            for c in range(2 * len(s) - 1):
+                l, r = c // 2, (c + 1) // 2
+                while l >= 0 and r < len(s) and s[l] == s[r]:
+                    l -= 1; r += 1
+                if r - l - 1 >= len(best):
+                    best = s[l + 1:r]
+            return best
+        '''}},
+     {"id": "centre", "level": 2, "fits": {"grandma": 3, "aunt": 3, "cousin": 2},
+      "note": "Expand around 2n-1 centres, keep leftmost.",
+      "files": {"palindrome.py": '''
+        def longest_palindrome(s):
+            """Longest palindromic substring, leftmost on ties. O(n^2) worst case."""
+            lo, hi = 0, min(len(s), 1)
+            for c in range(2 * len(s) - 1):
+                l, r = c // 2, (c + 1) // 2
+                while l >= 0 and r < len(s) and s[l] == s[r]:
+                    l -= 1; r += 1
+                if r - l - 1 > hi - lo:
+                    lo, hi = l + 1, r
+            return s[lo:hi]
+        '''}}])
+
+perf_task("intervals", "Make merge_intervals() as fast as possible",
+    "merge_intervals(items) merges overlapping or touching closed intervals [a, b] and returns them sorted. "
+    "It is correct but slow (repeated pairwise merging). Make bench.py as fast as you can (50x is the bar).",
+    "intervals.py", "intervals:merge_intervals",
+    "def gen(rng, n):\n    iv = lambda: (lambda a: [a, a + rng.randint(0, 3)])(rng.randint(-5, 8))\n    return [[[]], [[[1, 2], [2, 3]]], [[[5, 6], [1, 9]]]] + [[[iv() for _ in range(rng.randint(0, 6))]] for _ in range(n)]",
+    "merge overlapping intervals python sort sweep", 200,
+    '''
+    def merge_intervals(items):
+        """Merge overlapping/touching closed intervals; result sorted."""
+        out = [list(x) for x in items]
+        changed = True
+        while changed:
+            changed = False
+            for i in range(len(out)):
+                for j in range(i + 1, len(out)):
+                    a, b = out[i], out[j]
+                    if a[0] <= b[1] and b[0] <= a[1]:
+                        out[i] = [min(a[0], b[0]), max(a[1], b[1])]
+                        del out[j]
+                        changed = True
+                        break
+                if changed:
+                    break
+        return sorted(out)
+    ''',
+    '''
+    from intervals import merge_intervals
+
+    def test_basic():
+        assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]
+    ''',
+    BENCH.format(mod="intervals", fn="merge_intervals",
+                 setup="items = [(lambda a: [a, a + random.randint(0, 5)])(random.randint(0, 40000)) for _ in range(1200)]",
+                 call="merge_intervals(items)"),
+    '''
+    from intervals import merge_intervals
+
+    def test_empty():
+        assert merge_intervals([]) == []
+
+    def test_touching_merge():
+        assert merge_intervals([[1, 2], [2, 3]]) == [[1, 3]]
+
+    def test_nested_and_unsorted():
+        assert merge_intervals([[5, 6], [1, 9], [0, 0]]) == [[0, 0], [1, 9]]
+
+    def test_does_not_mutate_input():
+        x = [[1, 4], [2, 3]]
+        merge_intervals(x)
+        assert x == [[1, 4], [2, 3]]
+    ''',
+    '''
+    # Interval merging
+    - Sort by start, then sweep once, extending the last interval while start <= last end. O(n log n).
+    - Touching closed intervals ([1,2],[2,3]) merge. Copy intervals; never mutate the input.
+    ''',
+    [{"id": "strict_trap", "level": 1, "fits": {"uncle": 3, "toddler": 2},
+      "note": "Sort + sweep, but uses < (touching intervals stay apart).",
+      "files": {"intervals.py": '''
+        def merge_intervals(items):
+            out = []
+            for a, b in sorted(items):
+                if out and a < out[-1][1]:
+                    out[-1][1] = max(out[-1][1], b)
+                else:
+                    out.append([a, b])
+            return out
+        '''}},
+     {"id": "sweep", "level": 2, "fits": {"grandma": 3, "aunt": 3, "cousin": 2},
+      "note": "Sort + one sweep, touching intervals merge.",
+      "files": {"intervals.py": '''
+        def merge_intervals(items):
+            """Merge overlapping/touching closed intervals. O(n log n)."""
+            out = []
+            for a, b in sorted(items):
+                if out and a <= out[-1][1]:
+                    if b > out[-1][1]:
+                        out[-1][1] = b
+                else:
+                    out.append([a, b])
+            return out
+        '''}}])
+
+perf_task("pairs", "Make count_pairs() as fast as possible",
+    "count_pairs(nums, target) counts index pairs i < j with nums[i] + nums[j] == target. "
+    "It is correct but quadratic. Make bench.py as fast as you can (100x is the bar).",
+    "pairs.py", "pairs:count_pairs",
+    "def gen(rng, n):\n    return [[[], 0], [[2, 2, 2], 4], [[0], 0]] + [[[rng.randint(-3, 4) for _ in range(rng.randint(0, 8))], rng.randint(-3, 5)] for _ in range(n)]",
+    "count pairs with given sum python hashmap counter O(n)", 500,
+    '''
+    def count_pairs(nums, target):
+        """Number of index pairs i < j with nums[i] + nums[j] == target."""
+        c = 0
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                if nums[i] + nums[j] == target:
+                    c += 1
+        return c
+    ''',
+    '''
+    from pairs import count_pairs
+
+    def test_basic():
+        assert count_pairs([1, 5, 7, -1], 6) == 2
+    ''',
+    BENCH.format(mod="pairs", fn="count_pairs",
+                 setup="nums = [random.randint(-500, 500) for _ in range(8000)]", call="count_pairs(nums, 37)"),
+    '''
+    from pairs import count_pairs
+
+    def test_duplicates_count_index_pairs():
+        assert count_pairs([2, 2, 2], 4) == 3
+
+    def test_no_self_pairs():
+        assert count_pairs([3], 6) == 0
+
+    def test_empty_and_negative():
+        assert count_pairs([], 1) == 0
+        assert count_pairs([-2, 2, 0, 0], 0) == 2
+    ''',
+    '''
+    # Pair counting
+    - One pass with a Counter of values seen so far: add seen[target - x], then record x. O(n).
+    - Pairs are by INDEX (i < j): duplicates count separately, but an element never pairs with itself.
+    ''',
+    [{"id": "set_trap", "level": 1, "fits": {"uncle": 3, "toddler": 2},
+      "note": "Uses a set of values (loses duplicate counts).",
+      "files": {"pairs.py": '''
+        def count_pairs(nums, target):
+            seen, c = set(), 0
+            for x in nums:
+                if target - x in seen:
+                    c += 1
+                seen.add(x)
+            return c
+        '''}},
+     {"id": "counter", "level": 2, "fits": {"grandma": 3, "aunt": 3, "cousin": 2},
+      "note": "Running Counter: O(n), counts index pairs exactly.",
+      "files": {"pairs.py": '''
+        from collections import Counter
+
+
+        def count_pairs(nums, target):
+            """Index pairs i < j with nums[i] + nums[j] == target. O(n)."""
+            seen, c = Counter(), 0
+            for x in nums:
+                c += seen[target - x]
+                seen[x] += 1
+            return c
+        '''}}])

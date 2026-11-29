@@ -1,0 +1,24 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "lis",
+  "kind": "performance",
+  "title": "Make longest_increasing() as fast as possible",
+  "goal": "longest_increasing(nums) returns the length of the longest STRICTLY increasing subsequence. It is correct but quadratic. Make bench.py as fast as you can (50x is the bar) with identical results. Do not modify tests/ or bench.py.",
+  "speedup_target": 200,
+  "edit_files": [
+    "lis.py"
+  ],
+  "github_dir": "lis",
+  "entry": "lis:longest_increasing",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    return [[[]], [[5, 5, 5]], [[3, 2, 1]]] + [[[rng.randint(-3, 6) for _ in range(rng.randint(0, 9))]] for _ in range(n)]",
+  "research_query": "longest increasing subsequence n log n patience sorting bisect python"
+}

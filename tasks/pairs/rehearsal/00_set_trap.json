@@ -1,0 +1,12 @@
+{
+  "id": "set_trap",
+  "level": 1,
+  "fits": {
+    "uncle": 3,
+    "toddler": 2
+  },
+  "note": "Uses a set of values (loses duplicate counts).",
+  "files": {
+    "pairs.py": "def count_pairs(nums, target):\n    seen, c = set(), 0\n    for x in nums:\n        if target - x in seen:\n            c += 1\n        seen.add(x)\n    return c\n"
+  }
+}

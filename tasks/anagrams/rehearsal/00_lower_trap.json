@@ -1,0 +1,12 @@
+{
+  "id": "lower_trap",
+  "level": 1,
+  "fits": {
+    "toddler": 3,
+    "uncle": 2
+  },
+  "note": "Dict keyed by sorted lowercase letters (wrongly case-insensitive).",
+  "files": {
+    "anagrams.py": "from collections import defaultdict\n\n\ndef group_anagrams(words):\n    d = defaultdict(list)\n    for w in words:\n        d[\"\".join(sorted(w.lower()))].append(w)\n    return sorted(sorted(g) for g in d.values())\n"
+  }
+}

@@ -8,6 +8,7 @@
     "bench.py"
   ],
   "name": "lru",
+  "github_dir": "lru",
   "kind": "feature",
   "title": "Implement an O(1) LRU cache",
   "goal": "Implement LRUCache(capacity) with get(key) -> value or -1 and put(key, value). Both must be O(1). When full, evict the least-recently-used key. get() counts as use. Make bench.py at least 10x faster than the current list-based version. Do not modify tests/ or bench.py.",

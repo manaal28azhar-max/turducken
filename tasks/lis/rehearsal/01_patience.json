@@ -1,0 +1,13 @@
+{
+  "id": "patience",
+  "level": 2,
+  "fits": {
+    "aunt": 3,
+    "grandma": 3,
+    "cousin": 2
+  },
+  "note": "Patience sorting with bisect_left: O(n log n), strict.",
+  "files": {
+    "lis.py": "from bisect import bisect_left\n\n\ndef longest_increasing(nums):\n    \"\"\"Length of the longest strictly increasing subsequence. O(n log n).\"\"\"\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n"
+  }
+}

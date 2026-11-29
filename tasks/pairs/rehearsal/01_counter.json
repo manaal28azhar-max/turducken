@@ -1,0 +1,13 @@
+{
+  "id": "counter",
+  "level": 2,
+  "fits": {
+    "grandma": 3,
+    "aunt": 3,
+    "cousin": 2
+  },
+  "note": "Running Counter: O(n), counts index pairs exactly.",
+  "files": {
+    "pairs.py": "from collections import Counter\n\n\ndef count_pairs(nums, target):\n    \"\"\"Index pairs i < j with nums[i] + nums[j] == target. O(n).\"\"\"\n    seen, c = Counter(), 0\n    for x in nums:\n        c += seen[target - x]\n        seen[x] += 1\n    return c\n"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "sorted_key",
+  "level": 2,
+  "fits": {
+    "grandma": 3,
+    "aunt": 3,
+    "cousin": 2
+  },
+  "note": "Dict keyed by the sorted letters.",
+  "files": {
+    "anagrams.py": "from collections import defaultdict\n\n\ndef group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted. O(n k log k).\"\"\"\n    d = defaultdict(list)\n    for w in words:\n        d[\"\".join(sorted(w))].append(w)\n    return sorted(sorted(g) for g in d.values())\n"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "palindrome",
+  "kind": "performance",
+  "title": "Make longest_palindrome() as fast as possible",
+  "goal": "longest_palindrome(s) returns the longest palindromic substring of s; if several have the same length, the LEFTMOST one. It is correct but cubic. Make bench.py as fast as you can (100x is the bar). Do not modify tests/ or bench.py.",
+  "speedup_target": 500,
+  "edit_files": [
+    "palindrome.py"
+  ],
+  "github_dir": "palindrome",
+  "entry": "palindrome:longest_palindrome",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    al = 'ab\u00e9\ud83e\udd83'\n    return [[''], ['a'], ['ab']] + [[''.join(rng.choice(al) for _ in range(rng.randint(0, 9)))] for _ in range(n)]",
+  "research_query": "longest palindromic substring expand around center manacher python"
+}

@@ -1,0 +1,24 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "intervals",
+  "kind": "performance",
+  "title": "Make merge_intervals() as fast as possible",
+  "goal": "merge_intervals(items) merges overlapping or touching closed intervals [a, b] and returns them sorted. It is correct but slow (repeated pairwise merging). Make bench.py as fast as you can (50x is the bar). Do not modify tests/ or bench.py.",
+  "speedup_target": 200,
+  "edit_files": [
+    "intervals.py"
+  ],
+  "github_dir": "intervals",
+  "entry": "intervals:merge_intervals",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    iv = lambda: (lambda a: [a, a + rng.randint(0, 3)])(rng.randint(-5, 8))\n    return [[[]], [[[1, 2], [2, 3]]], [[[5, 6], [1, 9]]]] + [[[iv() for _ in range(rng.randint(0, 6))]] for _ in range(n)]",
+  "research_query": "merge overlapping intervals python sort sweep"
+}

@@ -8,6 +8,7 @@
     "bench.py"
   ],
   "name": "primes",
+  "github_dir": "primes",
   "kind": "performance",
   "title": "Make count_primes() as fast as possible",
   "goal": "count_primes(n) returns how many primes are < n. It is correct but painfully slow. Make it as fast as you can on bench.py (20x is the bar; 1000x is the dream) while keeping every test passing. Do not modify tests/ or bench.py.",
