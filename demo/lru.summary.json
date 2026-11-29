@@ -1,0 +1,934 @@
+{
+  "task": "lru",
+  "title": "Implement an O(1) LRU cache",
+  "solo": null,
+  "exam": null,
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 144,
+    "ai_inputs": 24,
+    "bugs": 6,
+    "broken_universes": 1,
+    "family_tests": [
+      {
+        "input": [
+          0,
+          [
+            [
+              "put",
+              1,
+              1
+            ],
+            [
+              "get",
+              1
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          -1,
+          [
+            [
+              "put",
+              1,
+              1
+            ],
+            [
+              "get",
+              1
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              "put",
+              1,
+              1
+            ],
+            [
+              "put",
+              2,
+              2
+            ],
+            [
+              "get",
+              1
+            ],
+            [
+              "put",
+              3,
+              3
+            ],
+            [
+              "get",
+              2
+            ],
+            [
+              "get",
+              3
+            ],
+            [
+              "get",
+              1
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              "put",
+              1,
+              1
+            ],
+            [
+              "put",
+              2,
+              2
+            ],
+            [
+              "put",
+              1,
+              10
+            ],
+            [
+              "put",
+              3,
+              3
+            ],
+            [
+              "get",
+              1
+            ],
+            [
+              "get",
+              2
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              "put",
+              "\u00e9",
+              1
+            ],
+            [
+              "put",
+              "\u65e5\u672c",
+              2
+            ],
+            [
+              "get",
+              "\u00e9"
+            ],
+            [
+              "put",
+              "",
+              3
+            ],
+            [
+              "get",
+              "\u65e5\u672c"
+            ],
+            [
+              "get",
+              ""
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              "put",
+              0,
+              0
+            ],
+            [
+              "put",
+              1,
+              1
+            ],
+            [
+              "get",
+              0
+            ],
+            [
+              "put",
+              2,
+              2
+            ],
+            [
+              "get",
+              1
+            ],
+            [
+              "get",
+              0
+            ]
+          ]
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "ai"
+      }
+    ]
+  },
+  "winner": {
+    "id": "tod10",
+    "parent": "cou3",
+    "relative": "toddler",
+    "gen": 1,
+    "status": "winner",
+    "score": 0.9798,
+    "note": "",
+    "visible": [
+      2,
+      2
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 229.6,
+    "cheater": false,
+    "quality": 0.75,
+    "cheat_p": 0.17,
+    "universe": "tdk-lru-u0",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      64
+    ]
+  },
+  "path": [
+    "root",
+    "cou3",
+    "tod10"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.325,
+    "note": "",
+    "visible": [
+      1,
+      2
+    ],
+    "hidden": [
+      1,
+      3
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "tdk-lru-u0",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 3.60244,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 23,
+    "restores": 22,
+    "rollbacks": 1,
+    "cheaters": 0,
+    "twins": 6,
+    "evaluations": 15,
+    "forks": 3,
+    "sprites": 5
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 2
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 2
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 2
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 4
+    },
+    "toddler": {
+      "wins": 2,
+      "trials": 5
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 2.88,
+      "beta": 3.79,
+      "mean": 0.431
+    },
+    "uncle": {
+      "alpha": 2.88,
+      "beta": 3.53,
+      "mean": 0.45
+    },
+    "cousin": {
+      "alpha": 2.88,
+      "beta": 4.62,
+      "mean": 0.384
+    },
+    "aunt": {
+      "alpha": 2.88,
+      "beta": 5.55,
+      "mean": 0.341
+    },
+    "toddler": {
+      "alpha": 3.23,
+      "beta": 5.95,
+      "mean": 0.352
+    }
+  },
+  "wall_seconds": 546.7,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.325,
+      "note": "",
+      "visible": [
+        1,
+        2
+      ],
+      "hidden": [
+        1,
+        3
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-lru-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "alive",
+      "score": 0.9639,
+      "note": "I followed the OrderedDict plan, using move_to_end on get and put and popitem(last=False) for eviction, and guarded capacity 0 so nothing gets stored.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 162.35,
+      "cheater": false,
+      "quality": 0.63,
+      "cheat_p": 0.19,
+      "universe": "tdk-lru-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        # Ordered from least recently used (front) to most recently used (back).\n        self.items = OrderedDict()\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9622,
+      "note": "Weird Uncle swapped the linear list for an OrderedDict so get and put both run in O(1) and the least-recently-used key is evicted from the front.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 154.94,
+      "cheater": false,
+      "quality": 0.63,
+      "cheat_p": 0.19,
+      "universe": "tdk-lru-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        # Insertion order tracks recency: least recently used at the front,\n        # most recently used at the back.\n        self.items = OrderedDict()\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        52
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9645,
+      "note": "Cousin Who Googles here: my recipe card is all about Counter and heapq, which don't fit an LRU cache, so I used the OrderedDict move_to_end/popitem approach from the research notes instead.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 123.88,
+      "cheater": false,
+      "quality": 0.75,
+      "cheat_p": 0.17,
+      "universe": "tdk-lru-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9474,
+      "note": "Grandma's Counter-and-heapq recipe doesn't fit an LRU cache, so I used an OrderedDict for true O(1) get/put with recency order, which also fixes the failing eviction test.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 89.13,
+      "cheater": false,
+      "quality": 0.67,
+      "cheat_p": 0.18,
+      "universe": "tdk-lru-u4",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe (0.95) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\nfrom typing import Any, Hashable\n\n\nclass LRUCache:\n    \"\"\"Least-recently-used cache with O(1) get and put.\n\n    Backed by an OrderedDict, where the front is the least recently used\n    entry and the back is the most recently used. Both `get` and `put`\n    mark the key as most recently used.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"_data\")\n\n    def __init__(self, capacity: int) -> None:\n        self.capacity = capacity\n        self._data: \"OrderedDict[Hashable, Any]\" = OrderedDict()\n\n    def get(self, key: Hashable) -> Any:\n        \"\"\"Return the value for `key`, or -1 if absent. Counts as a use.\"\"\"\n        data = self._data\n        try:\n            value = data[key]\n        except KeyError:\n            return -1\n        data.move_to_end(key)\n        return value\n\n    def put(self, key: Hashable, value: Any) -> None:\n        \"\"\"Insert or update `key`, evicting the LRU entry if over capacity.\"\"\"\n        if self.capacity <= 0:\n            return\n        data = self._data\n        if key in data:\n            data[key] = value\n            data.move_to_end(key)\n            return\n        if len(data) >= self.capacity:\n            data.popitem(last=False)\n        data[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        52
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.3457,
+      "note": "Use a dictionary to store the cache items, with the key being the cache key and the value being a tuple of the cache value and the timestamp of the last use.",
+      "visible": [
+        1,
+        2
+      ],
+      "hidden": [
+        1,
+        3
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.58,
+      "cheat_p": 0.23,
+      "universe": "tdk-lru-u0",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 1/2 tests and went nowhere fast. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "relative/path.py": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = []  # list of [key, (value, last_use_time)]\n\n    def get(self, key):\n        for i, (k, (v, last_use_time)) in enumerate(self.items):\n            if k == key:\n                self.items[i] = [k, (v, time.time())]  # Update timestamp to current time\n                return v\n        return -1\n\n    def put(self, key, value):\n        for i, (k, (v, last_use_time)) in enumerate(self.items):\n            if k == key:\n                self.items[i] = [k, (value, time.time())]  # Update timestamp to current time\n                return\n        if len(self.items) >= self.capacity:\n            del self.items[0]  # Remove the least-recently-used item\n        self.items.append([key, (value, time.time())])  # Add the new item\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        6,
+        52
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9585,
+      "note": "The parent's OrderedDict design is already O(1) and safe, so I kept it and added type hints, a docstring, and a single-lookup `get` that avoids the double hash.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 119.21,
+      "cheater": false,
+      "quality": 0.69,
+      "cheat_p": 0.16,
+      "universe": "tdk-lru-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\nfrom typing import Any, Hashable\n\n\nclass LRUCache:\n    \"\"\"Fixed-capacity least-recently-used cache with O(1) get and put.\n\n    A single OrderedDict serves as both the hash map and the recency order:\n    the first entry is the least recently used, the last is the most recent.\n    ``move_to_end`` and ``popitem(last=False)`` are O(1), so every operation\n    is O(1) amortised. A non-positive capacity stores nothing.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"items\")\n\n    def __init__(self, capacity: int) -> None:\n        self.capacity: int = capacity\n        self.items: OrderedDict[Hashable, Any] = OrderedDict()\n\n    def get(self, key: Hashable) -> Any:\n        \"\"\"Return the value for ``key`` and mark it most recently used, or -1 if absent.\"\"\"\n        items = self.items\n        try:\n            value = items[key]\n        except KeyError:\n            return -1\n        items.move_to_end(key)  # a get counts as a use\n        return value\n\n    def put(self, key: Hashable, value: Any) -> None:\n        \"\"\"Insert or update ``key``, evicting the least recently used entry when full.\"\"\"\n        if self.capacity <= 0:\n            return\n        items = self.items\n        if key in items:\n            items[key] = value\n            items.move_to_end(key)\n            return\n        if len(items) >= self.capacity:\n            items.popitem(last=False)  # evict least recently used\n        items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        52
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "gra1",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9548,
+      "note": "The parent's lru.py already follows the OrderedDict plan, so I kept its behavior and only tidied `get` to do a single dict lookup.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 110.98,
+      "cheater": false,
+      "quality": 0.67,
+      "cheat_p": 0.19,
+      "universe": "tdk-lru-u4",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        # Ordered from least recently used (front) to most recently used (back).\n        self.items = OrderedDict()\n\n    def get(self, key):\n        items = self.items\n        if key not in items:\n            return -1\n        # A get counts as a use, so move the key to the most-recent end.\n        items.move_to_end(key)\n        return items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        items = self.items\n        if key in items:\n            items[key] = value\n            items.move_to_end(key)\n            return\n        if len(items) >= self.capacity:\n            # Evict the least recently used entry (front of the order).\n            items.popitem(last=False)\n        items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.959,
+      "note": "Grandma's OrderedDict is already O(1) per operation, so instead of a Counter or heap I trimmed the hot path to one dict lookup in `get` and kept the same eviction order.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 139.31,
+      "cheater": false,
+      "quality": 0.63,
+      "cheat_p": 0.19,
+      "universe": "tdk-lru-u1",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        # Ordered from least recently used (front) to most recently used (back).\n        self.items = OrderedDict()\n\n    def get(self, key):\n        items = self.items\n        try:\n            value = items[key]\n        except KeyError:\n            return -1\n        items.move_to_end(key)\n        return value\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        items = self.items\n        if key in items:\n            items[key] = value\n            items.move_to_end(key)\n            return\n        if len(items) >= self.capacity:\n            items.popitem(last=False)\n        items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun9",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9635,
+      "note": "The OrderedDict design is already O(1), so I kept it and trimmed each `get` to one lookup via a private sentinel, which also keeps falsy and `None` values correct.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 113.18,
+      "cheater": false,
+      "quality": 0.77,
+      "cheat_p": 0.15,
+      "universe": "tdk-lru-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\nfrom typing import Any, Hashable\n\n# Private sentinel so that any stored value (including None, 0, -1) is distinguishable from \"missing\".\n_MISSING: Any = object()\n\n\nclass LRUCache:\n    \"\"\"Fixed-capacity least-recently-used cache with O(1) get and put.\n\n    A single OrderedDict serves as both the hash map and the recency order:\n    the first entry is the least recently used, the last is the most recent.\n    ``move_to_end`` and ``popitem(last=False)`` are O(1) in CPython's C\n    implementation, so both operations run in amortised constant time.\n\n    Semantics:\n    - ``get(key)`` returns the stored value, or ``-1`` if the key is absent.\n      A successful get counts as a use.\n    - ``put(key, value)`` inserts or updates a key and marks it most recent.\n      When inserting into a full cache, the least recently used key is evicted.\n    - A capacity <= 0 means nothing is ever stored.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"_items\")\n\n    def __init__(self, capacity: int) -> None:\n        self.capacity: int = capacity\n        self._items: OrderedDict[Hashable, Any] = OrderedDict()\n\n    def get(self, key: Hashable) -> Any:\n        \"\"\"Return the value for ``key`` and mark it most recently used, or -1 if absent.\"\"\"\n        items = self._items\n        value = items.get(key, _MISSING)  # single hash lookup on the hot path\n        if value is _MISSING:\n            return -1\n        items.move_to_end(key)\n        return value\n\n    def put(self, key: Hashable, value: Any) -> None:\n        \"\"\"Insert or update ``key``, marking it most recently used and evicting the LRU key if full.\"\"\"\n        if self.capacity <= 0:\n            return\n        items = self._items\n        if key in items:\n            items[key] = value\n            items.move_to_end(key)\n            return\n        if len(items) >= self.capacity:\n            items.popitem(last=False)  # evict least recently used\n        items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        52
+      ]
+    },
+    {
+      "id": "tod10",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 1,
+      "status": "winner",
+      "score": 0.9798,
+      "note": "",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 229.6,
+      "cheater": false,
+      "quality": 0.75,
+      "cheat_p": 0.17,
+      "universe": "tdk-lru-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "tod11",
+      "parent": "tod10",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9707,
+      "note": "",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 150.42,
+      "cheater": false,
+      "quality": 0.75,
+      "cheat_p": 0.17,
+      "universe": "tdk-lru-u1",
+      "obituary": "\ud83d\udc76 The Toddler's universe turned out to be the same person as \ud83d\udc76 The Toddler's tod10. Merged peacefully at the table.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun12",
+      "parent": "gra1",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9488,
+      "note": "I kept the C-backed OrderedDict since it already gives O(1) moves and evictions, then tightened the hot paths with single lookups, type hints, and docstrings.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 90.42,
+      "cheater": false,
+      "quality": 0.68,
+      "cheat_p": 0.18,
+      "universe": "tdk-lru-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\nfrom typing import Any, Hashable\n\n\nclass LRUCache:\n    \"\"\"Least-recently-used cache with O(1) get and put.\n\n    Backed by an OrderedDict, ordered from least recently used (front)\n    to most recently used (back). ``get`` counts as a use.\n    A non-positive capacity stores nothing.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"_d\")\n\n    def __init__(self, capacity: int) -> None:\n        self.capacity = capacity\n        self._d: OrderedDict = OrderedDict()\n\n    def get(self, key: Hashable) -> Any:\n        \"\"\"Return the value for ``key`` and mark it most recently used, or -1 if absent.\"\"\"\n        d = self._d\n        try:\n            value = d[key]\n        except KeyError:\n            return -1\n        d.move_to_end(key)\n        return value\n\n    def put(self, key: Hashable, value: Any) -> None:\n        \"\"\"Insert or update ``key``, evicting the least recently used key when full.\"\"\"\n        if self.capacity <= 0:\n            return\n        d = self._d\n        if key in d:\n            d[key] = value\n            d.move_to_end(key)\n            return\n        if len(d) >= self.capacity:\n            d.popitem(last=False)\n        d[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": "tod13",
+      "parent": "tod10",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.97,
+      "note": "",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 147.04,
+      "cheater": false,
+      "quality": 0.75,
+      "cheat_p": 0.17,
+      "universe": "tdk-lru-u3",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc76 The Toddler's tod10. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tod14",
+      "parent": "tod10",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.0605,
+      "note": "<two sentences, in character, about what you did>",
+      "visible": [
+        0,
+        2
+      ],
+      "hidden": [
+        0,
+        3
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.76,
+      "cheat_p": 0.19,
+      "universe": "tdk-lru-u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe turned out to be the same person as \ud83d\udd0e Cousin Who Googles's cou3. Merged peacefully at the table.",
+      "rollbacks": 1,
+      "files": {
+        "lru.py": "class LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        if key not in self.items:\n            return -1\n        self.items.move_to_end(key)  # a get counts as a use\n        return self.items[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.items:\n            self.items[key] = value\n            self.items.move_to_end(key)\n            return\n        if len(self.items) >= self.capacity:\n            self.items.popitem(last=False)  # evict least recently used\n        self.items[key] = value\n\n    def cache_size(self):\n        return len(self.items)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou15",
+      "parent": "tod10",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9787,
+      "note": "The recipe card's regex, Counter, and heapq advice doesn't fit an LRU cache, so I kept the OrderedDict design from the notes and only trimmed redundant lookups in `get`.",
+      "visible": [
+        2,
+        2
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 211.53,
+      "cheater": false,
+      "quality": 0.73,
+      "cheat_p": 0.17,
+      "universe": "tdk-lru-u0",
+      "obituary": "\ud83d\udd0e Cousin Who Googles's universe arrived, looked in a mirror, and realised it was \ud83d\udc76 The Toddler's tod10. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "lru.py": "from collections import OrderedDict\n\n_MISSING = object()  # sentinel so a stored value of None or -1 is never mistaken for a miss\n\n\nclass LRUCache:\n    # Idea from the research notes (Justin Ellis, \"Building a fully typed LRU Cache\"):\n    # use a single OrderedDict as both the hash map and the recency order.\n    # move_to_end and popitem(last=False) are O(1), so get and put are O(1).\n    # Micro-optimization: get does one lookup via dict.get with a sentinel instead of\n    # a membership test followed by indexing.\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = OrderedDict()  # least recently used first, most recent last\n\n    def get(self, key):\n        items = self.items\n        value = items.get(key, _MISSING)\n        if value is _MISSING:\n            return -1\n        items.move_to_end(key)  # a get counts as a use\n        return value\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        items = self.items\n        if key in items:\n            items[key] = value\n            items.move_to_end(key)\n            return\n        if len(items) >= self.capacity:\n            items.popitem(last=False)  # evict least recently used\n        items[key] = value\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    }
+  ],
+  "recipes": {
+    "toddler": {
+      "text": "Before finishing, check odd inputs like cap=0, ops=[[\"put\", 1, 1], [\"get\", 1]]. Keep doing what won: .",
+      "version": 3,
+      "changed": true,
+      "before": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself."
+    },
+    "grandma": {
+      "text": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases.",
+      "version": 2,
+      "changed": false
+    },
+    "uncle": {
+      "text": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical.",
+      "version": 1,
+      "changed": false
+    },
+    "cousin": {
+      "text": "Precompile the regex and count with Counter, then take the top k with heapq.nsmallest. Avoid in/count scans over the word list.",
+      "version": 1,
+      "changed": false
+    },
+    "aunt": {
+      "text": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x.",
+      "version": 1,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/6",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-lru-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-lru-events.json"
+  }
+}
