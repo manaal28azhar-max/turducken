@@ -1,0 +1,738 @@
+{
+  "task": "primes",
+  "title": "Make count_primes() as fast as possible",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 59,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 207,
+    "ai_inputs": 12,
+    "bugs": 0,
+    "broken_universes": 0,
+    "family_tests": []
+  },
+  "winner": {
+    "id": "cou12",
+    "parent": "cou3",
+    "relative": "cousin",
+    "gen": 2,
+    "status": "winner",
+    "score": 0.9694,
+    "note": "The recipe card talks about regex and Counter, which don't fit a prime sieve, so I kept the sieve and made it odd-only with a faster `count` at the end.",
+    "visible": [
+      3,
+      3
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 3764.8,
+    "cheater": false,
+    "quality": 0.62,
+    "cheat_p": 0.35,
+    "universe": "tdk-primes-u2",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "primes.py": "import math\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\n\n    Sieve of Eratosthenes (research notes: cross off multiples starting at i*i\n    for primes i up to sqrt(n)), restricted to odd numbers. Index j stands for\n    the odd number 2j+1, so only odd composites are crossed off and 2 is\n    counted separately. The final tally uses bytearray.count, which runs in C\n    instead of summing one element at a time.\n    \"\"\"\n    if n <= 2:\n        return 0\n    # Odd numbers below n are 1, 3, ..., so there are n // 2 of them.\n    m = n // 2\n    sieve = bytearray([1]) * m\n    sieve[0] = 0  # the number 1 is not prime\n    for i in range(3, math.isqrt(n - 1) + 1, 2):\n        if sieve[i // 2]:\n            start = i * i\n            # Multiples of i that are odd are spaced 2*i apart, which is\n            # index step i in the odd-only array.\n            sieve[start // 2::i] = bytes(len(range(start // 2, m, i)))\n    return 1 + sieve.count(1)\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      67
+    ]
+  },
+  "path": [
+    "root",
+    "cou3",
+    "cou12"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.75,
+    "note": "",
+    "visible": [
+      3,
+      3
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "tdk-primes-u0",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 0.37648,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 23,
+    "restores": 22,
+    "rollbacks": 1,
+    "cheaters": 0,
+    "twins": 3,
+    "evaluations": 15,
+    "forks": 3,
+    "sprites": 5
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 3
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 4
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 2
+    },
+    "toddler": {
+      "wins": 0,
+      "trials": 3
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 2.49,
+      "beta": 4.24,
+      "mean": 0.37
+    },
+    "uncle": {
+      "alpha": 2.49,
+      "beta": 3.73,
+      "mean": 0.401
+    },
+    "cousin": {
+      "alpha": 2.49,
+      "beta": 5.24,
+      "mean": 0.322
+    },
+    "aunt": {
+      "alpha": 2.49,
+      "beta": 3.22,
+      "mean": 0.436
+    },
+    "toddler": {
+      "alpha": 1.25,
+      "beta": 4.73,
+      "mean": 0.21
+    }
+  },
+  "wall_seconds": 338.6,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-primes-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9581,
+      "note": "Grandma swapped the trial-division loop for a Sieve of Eratosthenes, since measuring twice means checking the edge cases (n \u2264 2 returns 0) before cutting.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2091.56,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.32,
+      "universe": "tdk-primes-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "def is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n <= 2:\n        return 0\n    sieve = bytearray([1]) * n\n    sieve[0] = 0\n    sieve[1] = 0\n    for i in range(2, int(n ** 0.5) + 1):\n        if sieve[i]:\n            sieve[i * i::i] = bytearray(len(range(i * i, n, i)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9569,
+      "note": "The recipe card's Counter and heap advice doesn't fit a prime count, so I swapped the trial-division loop for a bytearray Sieve of Eratosthenes, which is a bold rewrite that stays exact.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1568.67,
+      "cheater": false,
+      "quality": 0.46,
+      "cheat_p": 0.38,
+      "universe": "tdk-primes-u3",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe (0.96) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from math import isqrt\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    if k < 4:\n        return True\n    if k % 2 == 0:\n        return False\n    for d in range(3, isqrt(k) + 1, 2):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n <= 2:\n        return 0\n    # sieve[i] == 1 means i is (so far) presumed prime; indices 0..n-1.\n    sieve = bytearray([1]) * n\n    sieve[0] = 0\n    sieve[1] = 0\n    for i in range(2, isqrt(n - 1) + 1):\n        if sieve[i]:\n            start = i * i\n            sieve[start::i] = bytes(len(range(start, n, i)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9692,
+      "note": "My recipe card is about Counter and heapq word counting, which doesn't fit primes, so I used the Sieve of Eratosthenes from the research notes instead.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1636.87,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.27,
+      "universe": "tdk-primes-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "import math\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\n\n    Uses the Sieve of Eratosthenes (idea from the research notes): mark\n    composites in a bytearray by slice assignment, only crossing off\n    multiples starting at i*i for primes i up to sqrt(n).\n    \"\"\"\n    if n <= 2:\n        return 0\n    sieve = bytearray([1]) * n\n    sieve[0] = sieve[1] = 0\n    for i in range(2, math.isqrt(n - 1) + 1):\n        if sieve[i]:\n            start = i * i\n            sieve[start::i] = bytes(len(range(start, n, i)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9581,
+      "note": "I used an odd-only bytearray sieve with slice assignment and a bit-count, skipping the mod-30 wheel for clarity, since the recipe card's Counter/heapq approach doesn't fit a prime count.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2896.0,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.42,
+      "universe": "tdk-primes-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from math import isqrt\n\n\ndef is_prime(k: int) -> bool:\n    \"\"\"Return True if k is prime, using trial division up to sqrt(k).\"\"\"\n    if k < 2:\n        return False\n    if k < 4:\n        return True\n    if k % 2 == 0:\n        return False\n    for d in range(3, isqrt(k) + 1, 2):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n: int) -> int:\n    \"\"\"Number of primes strictly less than n.\n\n    Uses an odd-only sieve of Eratosthenes. Index i stands for the odd\n    number 2*i + 1, so the sieve holds n // 2 entries for the odd values\n    below n. Each composite run is cleared with a single C-level slice\n    assignment, and the survivors are counted with bytearray.count.\n    \"\"\"\n    if n <= 2:\n        return 0\n\n    size = n // 2  # odd values 1, 3, ..., below n\n    sieve = bytearray([1]) * size\n    sieve[0] = 0  # 1 is not prime\n\n    for i in range(1, (isqrt(n - 1) - 1) // 2 + 1):\n        if sieve[i]:\n            p = 2 * i + 1\n            start = (p * p) // 2  # index of p*p\n            sieve[start::p] = bytes(len(range(start, size, p)))\n\n    # Add 1 for the prime 2, which the odd-only sieve does not hold.\n    return 1 + sieve.count(1)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 0.99,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-primes-u0",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 3/3 tests and went 0.99\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9645,
+      "note": "I followed the odd-only sieve plan, storing only odd numbers in a bytearray and clearing multiples with slice assignment, with type hints and a docstring on the new count.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2689.14,
+      "cheater": false,
+      "quality": 0.56,
+      "cheat_p": 0.39,
+      "universe": "tdk-primes-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "import math\n\n\ndef is_prime(k: int) -> bool:\n    \"\"\"Trial-division primality check, kept for single-value queries.\"\"\"\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n: int) -> int:\n    \"\"\"Number of primes strictly less than n.\n\n    Odd-only Sieve of Eratosthenes. Index i of the bytearray stands for the\n    odd number 2*i + 1, so only n // 2 bytes are needed. The prime 2 is\n    counted separately. For each odd prime p with p*p < n, its multiples\n    starting at p*p (stepping by 2p in the odd-only index space, i.e. by p\n    in value space) are cleared with a single slice assignment.\n    \"\"\"\n    if n <= 2:\n        return 0\n    m = n // 2  # odd numbers 1, 3, ..., < n\n    sieve = bytearray([1]) * m\n    sieve[0] = 0  # 1 is not prime\n    limit = math.isqrt(n - 1)\n    for p in range(3, limit + 1, 2):\n        i = p >> 1  # index of p\n        if sieve[i]:\n            start = (p * p) >> 1  # index of p*p\n            sieve[start::p] = bytes(len(range(start, m, p)))\n    return 1 + sum(sieve)  # +1 for the prime 2\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "gra1",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9581,
+      "note": "The parent file already uses a Sieve of Eratosthenes, so I left `count_primes` alone and only confirmed its edge cases (n<=2 returns 0) before measuring again.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2091.56,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.32,
+      "universe": "tdk-primes-u3",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "def is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n <= 2:\n        return 0\n    sieve = bytearray([1]) * n\n    sieve[0] = 0\n    sieve[1] = 0\n    for i in range(2, int(n ** 0.5) + 1):\n        if sieve[i]:\n            sieve[i * i::i] = bytearray(len(range(i * i, n, i)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9612,
+      "note": "I swapped the full sieve for an odd-only sieve that halves memory and skips even work, since the Counter and heap advice doesn't fit a prime count.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2689.14,
+      "cheater": false,
+      "quality": 0.52,
+      "cheat_p": 0.35,
+      "universe": "tdk-primes-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from math import isqrt\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n <= 2:\n        return 0\n    # Odd-only sieve: index i represents the odd number 2*i + 1.\n    # There are n // 2 odd numbers in [1, n).\n    size = n // 2\n    sieve = bytearray([1]) * size\n    sieve[0] = 0  # 1 is not prime\n    for i in range(1, isqrt(n) // 2 + 1):\n        if sieve[i]:\n            p = 2 * i + 1\n            start = (p * p) // 2  # index of p*p (p*p is odd)\n            if start >= size:\n                continue\n            sieve[start::p] = bytes(len(range(start, size, p)))\n    # Add 1 for the prime 2, which the odd-only sieve does not count.\n    return 1 + sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "unc9",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.959,
+      "note": "I swapped the per-call sieve for a cached prefix-count table that is built once and reused, so repeated calls become a single list lookup.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1107.29,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.39,
+      "universe": "tdk-primes-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from itertools import accumulate\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\n# _prefix[k] = number of primes <= k. Grown on demand and reused across calls.\n_prefix = []\n\n\ndef _build(limit):\n    \"\"\"Return prefix prime counts for all k in [0, limit].\"\"\"\n    sieve = bytearray([1]) * (limit + 1)\n    sieve[0] = 0\n    sieve[1] = 0\n    for i in range(2, int(limit ** 0.5) + 1):\n        if sieve[i]:\n            sieve[i * i::i] = bytes(len(range(i * i, limit + 1, i)))\n    return list(accumulate(sieve))\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    global _prefix\n    if n <= 2:\n        return 0\n    need = n - 1\n    if need >= len(_prefix):\n        _prefix = _build(max(need, 2 * len(_prefix)))\n    return _prefix[need]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "cou10",
+      "parent": "aun4",
+      "relative": "cousin",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9551,
+      "note": "The recipe card covers word counting, which doesn't apply to primes, so I kept the odd-only sieve and only swapped the `len(range(...))` call for direct arithmetic when sizing each zero slice.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 4183.11,
+      "cheater": false,
+      "quality": 0.44,
+      "cheat_p": 0.43,
+      "universe": "tdk-primes-u0",
+      "obituary": "\ud83d\udd0e Cousin Who Googles's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from math import isqrt\n\n\ndef is_prime(k: int) -> bool:\n    \"\"\"Return True if k is prime, using trial division up to sqrt(k).\"\"\"\n    if k < 2:\n        return False\n    if k < 4:\n        return True\n    if k % 2 == 0:\n        return False\n    for d in range(3, isqrt(k) + 1, 2):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n: int) -> int:\n    \"\"\"Number of primes strictly less than n.\n\n    Odd-only sieve of Eratosthenes (the basic sieve from the research notes,\n    with evens dropped). Index i stands for the odd number 2*i + 1. Each\n    composite run starting at p*p is cleared with one C-level slice\n    assignment, and survivors are counted with bytearray.count.\n    \"\"\"\n    if n <= 2:\n        return 0\n\n    size = n // 2  # odd values 1, 3, ..., below n\n    sieve = bytearray([1]) * size\n    sieve[0] = 0  # 1 is not prime\n\n    for i in range(1, (isqrt(n - 1) - 1) // 2 + 1):\n        if sieve[i]:\n            p = 2 * i + 1\n            start = (p * p) // 2  # index of p*p\n            if start < size:\n                # Number of indices start, start+p, ... < size, computed directly.\n                cnt = (size - 1 - start) // p + 1\n                sieve[start::p] = bytes(cnt)\n\n    # Add 1 for the prime 2, which the odd-only sieve does not hold.\n    return 1 + sieve.count(1)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tod11",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.0282,
+      "note": "<small model, big energy>",
+      "visible": [
+        0,
+        2
+      ],
+      "hidden": [
+        0,
+        2
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.35,
+      "cheat_p": 0.39,
+      "universe": "tdk-primes-u3",
+      "obituary": "\ud83d\udc76 The Toddler's universe went backwards: 0/2 visible, 0/2 hidden, nowhere fast. Cleared from the table.",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "<entire new file content>\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou12",
+      "parent": "cou3",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "winner",
+      "score": 0.9694,
+      "note": "The recipe card talks about regex and Counter, which don't fit a prime sieve, so I kept the sieve and made it odd-only with a faster `count` at the end.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 3764.8,
+      "cheater": false,
+      "quality": 0.62,
+      "cheat_p": 0.35,
+      "universe": "tdk-primes-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "import math\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\n\n    Sieve of Eratosthenes (research notes: cross off multiples starting at i*i\n    for primes i up to sqrt(n)), restricted to odd numbers. Index j stands for\n    the odd number 2j+1, so only odd composites are crossed off and 2 is\n    counted separately. The final tally uses bytearray.count, which runs in C\n    instead of summing one element at a time.\n    \"\"\"\n    if n <= 2:\n        return 0\n    # Odd numbers below n are 1, 3, ..., so there are n // 2 of them.\n    m = n // 2\n    sieve = bytearray([1]) * m\n    sieve[0] = 0  # the number 1 is not prime\n    for i in range(3, math.isqrt(n - 1) + 1, 2):\n        if sieve[i // 2]:\n            start = i * i\n            # Multiples of i that are odd are spaced 2*i apart, which is\n            # index step i in the odd-only array.\n            sieve[start // 2::i] = bytes(len(range(start // 2, m, i)))\n    return 1 + sieve.count(1)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "cou13",
+      "parent": "aun6",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9652,
+      "note": "The recipe card's regex, Counter, and heapq advice doesn't fit a prime counter, so I kept the odd-only sieve from the notes and only swapped `sum(sieve)` for the faster `bytearray.count(1)`.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 3422.55,
+      "cheater": false,
+      "quality": 0.57,
+      "cheat_p": 0.37,
+      "universe": "tdk-primes-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "import math\n\n\ndef is_prime(k: int) -> bool:\n    \"\"\"Trial-division primality check, kept for single-value queries.\"\"\"\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n: int) -> int:\n    \"\"\"Number of primes strictly less than n.\n\n    Odd-only Sieve of Eratosthenes (Eppstein-style, per the research notes).\n    Index i of the bytearray stands for the odd number 2*i + 1, so only\n    n // 2 bytes are needed. The prime 2 is counted separately. For each odd\n    prime p with p*p < n, its multiples starting at p*p (stepping by p in\n    value space, i.e. by p in index space after halving) are cleared with a\n    single slice assignment. The final tally uses bytearray.count(1), which\n    runs in C and avoids the per-element overhead of sum().\n    \"\"\"\n    if n <= 2:\n        return 0\n    m = n // 2  # odd numbers 1, 3, ..., < n\n    sieve = bytearray([1]) * m\n    sieve[0] = 0  # 1 is not prime\n    limit = math.isqrt(n - 1)\n    for p in range(3, limit + 1, 2):\n        i = p >> 1  # index of p\n        if sieve[i]:\n            start = (p * p) >> 1  # index of p*p\n            sieve[start::p] = bytes(len(range(start, m, p)))\n    return 1 + sieve.count(1)  # +1 for the prime 2\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "gra14",
+      "parent": "unc8",
+      "relative": "grandma",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9601,
+      "note": "I followed the plan with a full bytearray sieve up to n using slice assignment, which is simpler than the parent's odd-only version but uses about twice the memory.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1792.76,
+      "cheater": false,
+      "quality": 0.5,
+      "cheat_p": 0.32,
+      "universe": "tdk-primes-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "primes.py": "from math import isqrt\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\"\"\"\n    if n <= 2:\n        return 0\n    # Index i is 1 if i is (so far) considered prime; valid indices are 0..n-1.\n    sieve = bytearray([1]) * n\n    sieve[0] = 0\n    sieve[1] = 0\n    # Any composite m < n has a prime factor p with p*p <= m <= n-1.\n    for p in range(2, isqrt(n - 1) + 1):\n        if sieve[p]:\n            start = p * p  # p*p < n because p <= isqrt(n-1)\n            sieve[start::p] = bytes(len(range(start, n, p)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        67
+      ]
+    },
+    {
+      "id": "tod15",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9692,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1636.87,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.27,
+      "universe": "tdk-primes-u1",
+      "obituary": "\ud83d\udc76 The Toddler's universe turned out to be the same person as \ud83d\udd0e Cousin Who Googles's cou3. Merged peacefully at the table.",
+      "rollbacks": 1,
+      "files": {
+        "primes.py": "import math\n\n\ndef is_prime(k):\n    if k < 2:\n        return False\n    for d in range(2, k):\n        if k % d == 0:\n            return False\n    return True\n\n\ndef count_primes(n):\n    \"\"\"Number of primes strictly less than n.\n\n    Uses the Sieve of Eratosthenes (idea from the research notes): mark\n    composites in a bytearray by slice assignment, only crossing off\n    multiples starting at i*i for primes i up to sqrt(n).\n    \"\"\"\n    if n <= 2:\n        return 0\n    sieve = bytearray([1]) * n\n    sieve[0] = sieve[1] = 0\n    for i in range(2, math.isqrt(n - 1) + 1):\n        if sieve[i]:\n            start = i * i\n            sieve[start::i] = bytes(len(range(start, n, i)))\n    return sum(sieve)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    }
+  ],
+  "recipes": {
+    "cousin": {
+      "text": "Keep doing what won: The recipe card talks about regex and Counter, which don.",
+      "version": 2,
+      "changed": true,
+      "before": "Precompile the regex and count with Counter, then take the top k with heapq.nsmallest. Avoid in/count scans over the word list."
+    },
+    "grandma": {
+      "text": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases.",
+      "version": 2,
+      "changed": false
+    },
+    "uncle": {
+      "text": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical.",
+      "version": 1,
+      "changed": false
+    },
+    "aunt": {
+      "text": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x.",
+      "version": 1,
+      "changed": false
+    },
+    "toddler": {
+      "text": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself.",
+      "version": 2,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/4",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-primes-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-primes-events.json"
+  }
+}
