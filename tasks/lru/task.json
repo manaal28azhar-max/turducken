@@ -15,5 +15,9 @@
   "edit_files": [
     "lru.py"
   ],
+  "entry": "lru:LRUCache",
+  "mode": "class_ops",
+  "oracle": false,
+  "fuzz": "def gen(rng, n):\n    out = []\n    for _ in range(n):\n        ops = []\n        for _ in range(rng.randint(1, 14)):\n            k = rng.randint(0, 5)\n            ops.append(['put', k, rng.randint(0, 99)] if rng.random() < .5 else ['get', k])\n        out.append([rng.randint(1, 4), ops])\n    return out",
   "research_query": "python O(1) LRU cache OrderedDict move_to_end popitem"
 }

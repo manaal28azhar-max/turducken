@@ -1,0 +1,14 @@
+{
+  "id": "memo_recursion",
+  "level": 1,
+  "fits": {
+    "grandma": 2,
+    "toddler": 2,
+    "cousin": 1,
+    "uncle": 1
+  },
+  "note": "Memoise the recursion with lru_cache.",
+  "files": {
+    "editdist.py": "from functools import lru_cache\n\n\ndef distance(a, b):\n    @lru_cache(maxsize=None)\n    def d(i, j):\n        if i == len(a):\n            return len(b) - j\n        if j == len(b):\n            return len(a) - i\n        if a[i] == b[j]:\n            return d(i + 1, j + 1)\n        return 1 + min(d(i + 1, j), d(i, j + 1), d(i + 1, j + 1))\n    return d(0, 0)\n"
+  }
+}

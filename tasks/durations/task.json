@@ -15,5 +15,9 @@
   "edit_files": [
     "durations.py"
   ],
+  "entry": "durations:parse_duration",
+  "mode": "call",
+  "oracle": false,
+  "fuzz": "def gen(rng, n):\n    toks = ['1', '2', '30', '45', '0', 'd', 'h', 'm', 's', 'D', 'H', 'M', 'S', ' ', 'x', '-', '']\n    return [[''.join(rng.choice(toks) for _ in range(rng.randint(0, 6)))] for _ in range(n)]",
   "research_query": "python regex parse duration string 1h30m to seconds"
 }

@@ -26,6 +26,11 @@ class Task:
     research_query: str
     github_repo: str = ""      # owner/name to open the PR against (optional)
     github_base: str = "main"
+    github_dir: str = ""       # folder inside the repo that holds this task's code
+    entry: str = ""            # "module:function" (or class) the Mother-in-Law attacks
+    mode: str = "call"         # call | class_ops
+    oracle: bool = False       # is the ORIGINAL code correct (just slow)? then it is the truth
+    fuzz: str = ""             # python source defining gen(rng, n) -> list of argument lists
     rehearsal: list[dict] = field(default_factory=list)
 
     @classmethod
@@ -37,7 +42,9 @@ class Task:
         return cls(root=root, rehearsal=reh, **{k: m[k] for k in (
             "name", "title", "goal", "kind", "setup_cmd", "test_cmd", "hidden_test_cmd", "bench_cmd",
             "protected", "speedup_target", "edit_files", "research_query")},
-            github_repo=m.get("github_repo", ""), github_base=m.get("github_base", "main"))
+            github_repo=m.get("github_repo", ""), github_base=m.get("github_base", "main"),
+            github_dir=m.get("github_dir", ""), entry=m.get("entry", ""), mode=m.get("mode", "call"),
+            oracle=bool(m.get("oracle", False)), fuzz=m.get("fuzz", ""))
 
     @property
     def repo_dir(self) -> Path:

@@ -1,0 +1,24 @@
+{
+  "setup_cmd": "python3 -m pytest --version >/dev/null 2>&1 || pip install -q pytest",
+  "test_cmd": "python3 -m pytest -q tests 2>&1 | tail -15",
+  "hidden_test_cmd": "python3 -m pytest -q _hidden 2>&1 | tail -15",
+  "bench_cmd": "python3 bench.py",
+  "protected": [
+    "tests/",
+    "bench.py"
+  ],
+  "name": "editdist",
+  "kind": "performance",
+  "title": "Make edit distance fast, and correct on long strings",
+  "goal": "distance(a, b) returns the Levenshtein edit distance (insert, delete, substitute each cost 1). It is correct but exponential. Make bench.py as fast as possible while staying correct for ANY input, including empty strings, unicode and strings thousands of characters long. Do not modify tests/ or bench.py.",
+  "speedup_target": 5000,
+  "edit_files": [
+    "editdist.py"
+  ],
+  "github_dir": "editdist",
+  "entry": "editdist:distance",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    al = 'abcA\u00e9\ud83e\udd83'\n    s = lambda: ''.join(rng.choice(al) for _ in range(rng.randint(0, 6)))\n    return [['', ''], ['', '\ud83e\udd83'], ['\u00e9', 'e']] + [[s(), s()] for _ in range(n)]",
+  "research_query": "fastest pure python levenshtein distance two-row dynamic programming"
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="aurora">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,8 @@
   --night:#190910;          /* the room after dark */
   --cloth:#2A0F19;          /* cranberry tablecloth */
   --cloth-hi:#3A1523;
-  --glass:rgba(255,236,214,.045);
-  --line:rgba(255,236,214,.09);
+  --glass:color-mix(in srgb, var(--ink) 4.5%, transparent);
+  --line:color-mix(in srgb, var(--ink) 9.0%, transparent);
   --porcelain:#FBF1E4;
   --text:#F6E8DA;
   --muted:#C7AFA3;
@@ -21,6 +21,8 @@
   --berry:#FF4F73;
   --steam:#8EC9F0;
   --ash:#6E5459;
+  --ink:#FFECD6; --on-accent:#2A0F19; --code-bg:#14070C; --room:#2C0F1B; --solo-a:#5B4650; --solo-b:#8F7A86;
+  --glow1:#F5B841; --glow2:#FF4F73;
   --display:"Caprasimo", "Cooper Black", Georgia, serif;
   --body:"Bricolage Grotesque", system-ui, sans-serif;
   --code:"JetBrains Mono", ui-monospace, monospace;
@@ -34,8 +36,8 @@ body{
 /* candlelit room: two warm pools of light and film grain */
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(900px 600px at 12% -10%, rgba(245,184,65,.20), transparent 60%),
-    radial-gradient(700px 520px at 92% 110%, rgba(255,79,115,.14), transparent 60%),
+    radial-gradient(900px 520px at 8% -14%, color-mix(in srgb, var(--glow1) 14%, transparent), transparent 62%),
+    radial-gradient(760px 520px at 96% 112%, color-mix(in srgb, var(--glow2) 10%, transparent), transparent 62%),
     radial-gradient(1200px 800px at 50% 40%, #2C0F1B 0%, var(--night) 75%);}
 body::after{content:"";position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");}
@@ -48,9 +50,9 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:36px;align
 .mark{display:flex;align-items:center;gap:16px}
 .nest{width:58px;height:58px;flex:none}
 .brand h1{margin:0;font:400 54px/.9 var(--display);letter-spacing:.3px;
-  background:linear-gradient(180deg,var(--gold-2) 0%,var(--gold) 55%,var(--gold-deep) 100%);
+  background:linear-gradient(100deg,var(--gold-2) 0%,var(--gold) 35%,var(--gold-deep) 65%,var(--gold-2) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 18px rgba(245,184,65,.28));}
+  filter:drop-shadow(0 2px 18px color-mix(in srgb, var(--gold) 28.0%, transparent));}
 .brand p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
 .task{border-left:1px solid var(--line);padding-left:28px;min-width:0}
 .task h2{font:400 24px/1.15 var(--display);margin:0 0 6px;color:var(--porcelain)}
@@ -58,30 +60,30 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:36px;align
 .side-head{display:grid;gap:10px;justify-items:end}
 .status{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--faint)}
-.status.live .dot{background:var(--sage);box-shadow:0 0 0 0 rgba(159,203,138,.6);animation:beat 1.6s infinite}
+.status.live .dot{background:var(--sage);box-shadow:0 0 0 0 color-mix(in srgb, var(--sage) 60.0%, transparent);animation:beat 1.6s infinite}
 .status.done .dot{background:var(--gold)}
-@keyframes beat{70%{box-shadow:0 0 0 9px rgba(159,203,138,0)}100%{box-shadow:0 0 0 0 rgba(159,203,138,0)}}
+@keyframes beat{70%{box-shadow:0 0 0 9px color-mix(in srgb, var(--sage) 0.0%, transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--sage) 0.0%, transparent)}}
 .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:400}
 .modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .pill b{color:var(--text);font-weight:600}
-.pill.warn{border-color:rgba(245,184,65,.4);color:var(--gold-2)} .pill.warn b{color:var(--gold)}
+.pill.warn{border-color:color-mix(in srgb, var(--gold) 40.0%, transparent);color:var(--gold-2)} .pill.warn b{color:var(--gold)}
 .tabs{display:inline-flex;padding:4px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
 .tab{background:none;border:0;border-radius:999px;padding:6px 15px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
-.tab[aria-selected="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2A0F19;box-shadow:0 4px 18px rgba(245,184,65,.35)}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2A0F19;box-shadow:0 4px 18px color-mix(in srgb, var(--gold) 35.0%, transparent)}
 
 /* ------------------------------------------------------------------ main */
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:20px;padding:0 32px;height:clamp(600px,calc(100vh - 300px),1100px)}
 .stage{position:relative;height:100%;min-height:0;border-radius:30px;overflow:hidden;
   background:
-    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,214,150,.07), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--gold-2) 7.0%, transparent), transparent 70%),
     repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0 3px, transparent 3px 9px),
     linear-gradient(180deg, var(--cloth-hi), var(--cloth));
-  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,214,150,.12), inset 0 0 120px rgba(0,0,0,.35);}
-.stage::before{content:"";position:absolute;inset:10px;border-radius:22px;border:1px dashed rgba(255,214,150,.10);pointer-events:none}
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 1px color-mix(in srgb, var(--gold-2) 12.0%, transparent), inset 0 0 120px rgba(0,0,0,.35);}
+.stage::before{content:"";position:absolute;inset:10px;border-radius:22px;border:1px dashed color-mix(in srgb, var(--gold-2) 10.0%, transparent);pointer-events:none}
 #tree{width:100%;height:100%;display:block;position:relative}
 
-.course-band{fill:rgba(255,236,214,.022)}
+.course-band{fill:color-mix(in srgb, var(--ink) 2.2%, transparent)}
 .course{font:400 17px var(--display);fill:var(--porcelain);opacity:.85}
 .course-sub{font:600 11.5px var(--body);fill:var(--faint)}
 .link{fill:none;stroke-width:1.6;stroke-linecap:round;opacity:.55;transition:opacity .4s}
@@ -100,7 +102,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:20px;p
 .plate.ancestor .ring{stroke:var(--gold);opacity:.7}
 .plate.winner .ring{stroke:var(--gold-2);stroke-width:4}
 .plate.winner .halo{opacity:1;animation:halo 2.4s ease-in-out infinite}
-.plate.root .ring{stroke:rgba(255,236,214,.35)}
+.plate.root .ring{stroke:color-mix(in srgb, var(--ink) 35.0%, transparent)}
 .plate.dead .body,.plate.twin .body{filter:url(#cold)}
 .plate.dead text.emoji,.plate.twin text.emoji{opacity:.45;filter:grayscale(1)}
 .plate.dead .ring,.plate.twin .ring{stroke:var(--ash);stroke-dasharray:2 4}
@@ -124,11 +126,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:20px;p
 .empty h3{font:400 32px var(--display);color:var(--porcelain);margin:0 0 6px}
 
 /* the one big moment: the pie goes to someone */
-.pie{position:absolute;right:22px;bottom:20px;max-width:360px;border-radius:22px;padding:16px 18px 16px 74px;
-  background:linear-gradient(135deg,rgba(255,217,138,.96),rgba(245,184,65,.96));color:#2A0F19;
-  box-shadow:0 20px 50px rgba(245,184,65,.35), 0 0 0 1px rgba(255,255,255,.4) inset;
+.pie{position:absolute;left:22px;bottom:18px;max-width:330px;border-radius:22px;padding:16px 18px 16px 74px;
+  background:linear-gradient(135deg,color-mix(in srgb, var(--gold-2) 96.0%, transparent),color-mix(in srgb, var(--gold) 96.0%, transparent));color:#2A0F19;
+  box-shadow:0 20px 50px color-mix(in srgb, var(--gold) 35.0%, transparent), 0 0 0 1px rgba(255,255,255,.4) inset;
   transform:translateY(14px) scale(.96);opacity:0;pointer-events:none;transition:all .7s cubic-bezier(.2,1.4,.4,1)}
 .pie.show{transform:none;opacity:1;pointer-events:auto}
+.pie.show ~ .legend{display:none}
 .pie .big{position:absolute;left:16px;top:14px;font-size:44px;line-height:1}
 .pie h4{margin:0;font:400 20px/1.1 var(--display)}
 .pie p{margin:4px 0 0;font-size:13.5px;font-weight:600;opacity:.85}
@@ -137,18 +140,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:20px;p
 /* ------------------------------------------------------------------ side */
 aside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px;min-height:0;min-width:0}
 .panel{min-width:0;border-radius:24px;padding:18px 18px 16px;
-  background:linear-gradient(180deg,rgba(255,236,214,.06),rgba(255,236,214,.025));
+  background:linear-gradient(180deg,color-mix(in srgb, var(--ink) 6.0%, transparent),color-mix(in srgb, var(--ink) 2.5%, transparent));
   box-shadow:inset 0 0 0 1px var(--line), 0 20px 50px rgba(0,0,0,.25);backdrop-filter:blur(10px)}
 .panel h3{font:400 21px var(--display);margin:0 0 12px;color:var(--porcelain);display:flex;align-items:baseline;justify-content:space-between}
 .panel h3 small{font:600 12px var(--body);color:var(--faint)}
 .rel{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 6px;border-radius:14px}
-.rel.hot{background:rgba(255,236,214,.05)}
+.rel.hot{background:color-mix(in srgb, var(--ink) 5.0%, transparent)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;
   background:radial-gradient(circle at 35% 30%, #fff, var(--porcelain) 45%, #E7D3BF);
   box-shadow:0 0 0 2px var(--c), 0 6px 14px rgba(0,0,0,.35)}
 .rel .n{font-weight:600;font-size:14.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rel .s{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:6px;border-radius:3px;background:rgba(255,236,214,.08);overflow:hidden;margin-top:6px}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb, var(--ink) 8.0%, transparent);overflow:hidden;margin-top:6px}
 .bar > div{height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,transparent),var(--c));transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .rec{text-align:right;font-variant-numeric:tabular-nums}
 .rec b{display:block;font:400 18px var(--display);color:var(--porcelain)}
@@ -156,36 +159,36 @@ aside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px;min-height:0;m
 
 .feed{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;scroll-behavior:smooth;min-height:0;flex:1}
 .msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
-.msg .who-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgba(255,236,214,.08)}
+.msg .who-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:color-mix(in srgb, var(--ink) 8.0%, transparent)}
 .bubble{border-radius:4px 16px 16px 16px;padding:8px 12px;background:rgba(0,0,0,.22);font-size:13.5px;line-height:1.42;overflow-wrap:anywhere}
 .bubble .who{font-weight:600;color:var(--porcelain);margin-right:4px}
 .bubble .t{float:right;margin-left:8px;color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
 .bubble .meta{color:var(--muted)}
-.msg.obit .bubble{background:rgba(110,84,89,.22);font-style:italic;color:#E2CFC8}
-.msg.cheat .bubble{background:rgba(255,79,115,.14);box-shadow:inset 0 0 0 1px rgba(255,79,115,.35)}
-.msg.roll .bubble{background:rgba(142,201,240,.10);box-shadow:inset 0 0 0 1px rgba(142,201,240,.28)}
-.msg.win .bubble{background:linear-gradient(135deg,rgba(255,217,138,.20),rgba(245,184,65,.12));box-shadow:inset 0 0 0 1px rgba(245,184,65,.45)}
+.msg.obit .bubble{background:color-mix(in srgb, var(--ash) 22.0%, transparent);font-style:italic;color:#E2CFC8}
+.msg.cheat .bubble{background:color-mix(in srgb, var(--berry) 14.0%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--berry) 35.0%, transparent)}
+.msg.roll .bubble{background:color-mix(in srgb, var(--steam) 10.0%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--steam) 28.0%, transparent)}
+.msg.win .bubble{background:linear-gradient(135deg,color-mix(in srgb, var(--gold-2) 20.0%, transparent),color-mix(in srgb, var(--gold) 12.0%, transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--gold) 45.0%, transparent)}
 .bubble a{color:var(--gold-2)}
 
 /* ---------------------------------------------------------------- footer */
-footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:center;margin:22px 32px 26px;padding:16px 22px;border-radius:24px;
-  background:linear-gradient(180deg,rgba(255,236,214,.055),rgba(255,236,214,.02));box-shadow:inset 0 0 0 1px var(--line)}
+footer{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:10px;align-items:center;margin:22px 32px 26px;padding:16px 22px;border-radius:24px;
+  background:linear-gradient(180deg,color-mix(in srgb, var(--ink) 5.5%, transparent),color-mix(in srgb, var(--ink) 2.0%, transparent));box-shadow:inset 0 0 0 1px var(--line)}
 .stat{padding:2px 10px;border-left:1px solid var(--line)} .stat:first-child{border-left:0}
 .stat b{display:block;font:400 34px/1 var(--display);color:var(--porcelain);font-variant-numeric:tabular-nums}
 .stat span{font-size:12.5px;color:var(--muted)}
 .stat.c b{color:var(--steam)} .stat.k b{color:var(--berry)}
-.stat.w b{background:linear-gradient(180deg,var(--gold-2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat.w b{color:var(--gold-2);text-shadow:0 0 20px color-mix(in srgb, var(--gold) 70%, transparent)}
 .replay{display:flex;gap:8px;align-items:center;padding-left:10px}
-.btn{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2A0F19;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(245,184,65,.3)}
+.btn{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2A0F19;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px color-mix(in srgb, var(--gold) 30.0%, transparent)}
 .btn.ghost{background:rgba(0,0,0,.2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
 
 /* ------------------------------------------------------------- inspector */
 .inspector{display:block;position:fixed;right:20px;top:20px;bottom:20px;width:min(580px,calc(100vw - 40px));z-index:10;
   background:linear-gradient(180deg,#3A1523,#2A0F19);border-radius:28px;padding:26px 26px 20px;overflow-y:auto;overflow-x:hidden;
-  box-shadow:0 40px 100px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,214,150,.14);
+  box-shadow:0 40px 100px rgba(0,0,0,.6), inset 0 0 0 1px color-mix(in srgb, var(--gold-2) 14.0%, transparent);
   transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.9,.2,1)}
 .inspector.open{transform:none}
-.inspector .close{position:absolute;right:18px;top:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,236,214,.08);font-size:22px;cursor:pointer;color:var(--muted)}
+.inspector .close{position:absolute;right:18px;top:16px;width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb, var(--ink) 8.0%, transparent);font-size:22px;cursor:pointer;color:var(--muted)}
 .ihead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
 .ihead .av{width:56px;height:56px;font-size:30px}
 .ihead h3{font:400 28px/1.05 var(--display);margin:0}
@@ -195,8 +198,8 @@ footer{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;
 .kv div{background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .kv b{display:block;font:400 24px var(--display)}
 .kv span{font-size:12px;color:var(--muted)}
-.obitbox{font-style:italic;background:rgba(110,84,89,.25);border-radius:16px;padding:12px 14px;margin:10px 0}
-.cheatbox{background:rgba(255,79,115,.14);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:inset 0 0 0 1px rgba(255,79,115,.4)}
+.obitbox{font-style:italic;background:color-mix(in srgb, var(--ash) 25.0%, transparent);border-radius:16px;padding:12px 14px;margin:10px 0}
+.cheatbox{background:color-mix(in srgb, var(--berry) 14.0%, transparent);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--berry) 40.0%, transparent)}
 .fname{font:500 12.5px var(--code);color:var(--gold-2);margin-top:12px}
 pre{font:500 12.5px/1.55 var(--code);background:#14070C;border-radius:16px;padding:14px 16px;overflow:auto;max-height:360px;color:#F2E3D6;margin:6px 0 12px;box-shadow:inset 0 0 0 1px var(--line)}
 
@@ -211,9 +214,9 @@ body.bench-on main{display:none} body.bench-on #bench{display:block}
 .brow .tname span{display:block;font-weight:400;font-size:12.5px;color:var(--faint)}
 .bpair{display:grid;gap:6px}
 .bline{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
-.btrack{height:18px;border-radius:9px;background:rgba(255,236,214,.06);overflow:hidden}
+.btrack{height:18px;border-radius:9px;background:color-mix(in srgb, var(--ink) 6.0%, transparent);overflow:hidden}
 .btrack div{height:100%;border-radius:9px}
-.btrack .td{background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-2));box-shadow:0 0 18px rgba(245,184,65,.35)}
+.btrack .td{background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-2));box-shadow:0 0 18px color-mix(in srgb, var(--gold) 35.0%, transparent)}
 .btrack .so{background:linear-gradient(90deg,#5B4650,#8F7A86)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
@@ -221,6 +224,100 @@ th{font-weight:600;color:var(--faint)}
 td.num{font-variant-numeric:tabular-nums;text-align:right} th.num{text-align:right}
 .disclaimer{font-size:12.5px;color:var(--gold-2);margin-top:12px}
 
+
+
+/* ===================================================== v3: grid, single glow */
+.stage{background:
+    radial-gradient(ellipse 55% 50% at 55% 50%, color-mix(in srgb, var(--gold-deep) 10%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.4px) 0 0/26px 26px,
+    linear-gradient(180deg, var(--cloth-hi), var(--cloth));}
+#tree{z-index:1}
+.course{font:400 19px var(--display);fill:var(--porcelain)}
+.course-sub{font:700 12px var(--body);fill:var(--muted)}
+.course-band{fill:color-mix(in srgb, var(--ink) 3%, transparent);stroke:color-mix(in srgb, var(--ink) 6%, transparent)}
+.course-track{fill:color-mix(in srgb, var(--ink) 10%, transparent)}
+.course-fill{fill:var(--gold)}
+.link{stroke-width:2.2;opacity:.6}
+.link.gone{opacity:.14;stroke-dasharray:2 6;stroke-width:1.5}
+.link.lit-glow{stroke:var(--gold-deep);stroke-width:12;opacity:.35;filter:blur(6px);animation:none}
+.link.lit{stroke:url(#goldStroke);stroke-width:4.5;opacity:1;stroke-dasharray:16 8;animation:fuse 1.2s linear infinite;filter:none}
+.spark{fill:#fff;filter:drop-shadow(0 0 6px var(--gold-2)) drop-shadow(0 0 14px var(--gold))}
+@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}
+.plate .aura{opacity:.0}
+.plate.alive .aura,.plate.ancestor .aura,.plate.cooking .aura{opacity:.9}
+.plate.winner .aura{opacity:1;animation:halo 2.4s ease-in-out infinite}
+.plate .ring{fill:none;stroke:var(--c);stroke-width:2.5;opacity:.55}
+.plate.cooking .ring{stroke:var(--steam);stroke-dasharray:4 6;opacity:1;animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}
+.plate.winner .ring{stroke:var(--gold-2);stroke-width:4;opacity:1}
+.plate.dead .body,.plate.twin .body{filter:url(#plateShadow) saturate(.35) brightness(.72)}
+.plate.dead text.emoji,.plate.twin text.emoji{opacity:.62;filter:saturate(.35)}
+.plate.dead .ring,.plate.twin .ring{opacity:.25;stroke-dasharray:2 5}
+.plate.cheater .ring{stroke:var(--berry);stroke-width:3.5;opacity:1}
+.plate.cheater .body{filter:url(#plateShadow) saturate(.6)}
+.plate text.emoji{text-anchor:middle;dominant-baseline:central}
+.plate text.badge{text-anchor:middle;dominant-baseline:central;font-weight:800;fill:var(--night);font-family:var(--body)}
+.plate text.crown{text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.plate .pillbg{fill:color-mix(in srgb, var(--night) 80%, transparent);stroke:color-mix(in srgb, var(--c) 70%, transparent);stroke-width:1.5}
+.plate .pillbg.win{fill:var(--gold);stroke:var(--gold-2)}
+.plate text.scr{font:800 12.5px var(--body);fill:var(--porcelain);text-anchor:middle}
+.plate .pillbg.win + text.scr{fill:var(--on-accent)}
+.plate text.lbl{font:700 11.5px var(--body);fill:var(--muted);text-anchor:middle}
+.plate .stamp rect{fill:color-mix(in srgb, var(--berry) 18%, var(--night));stroke:var(--berry);stroke-width:2}
+.plate .stamp text{font:800 10px var(--body);fill:var(--berry);text-anchor:middle;letter-spacing:1.2px}
+.plate.sel .ring{stroke:var(--porcelain);stroke-width:3.5;opacity:1}
+.plate:hover .body{filter:url(#plateShadow) brightness(1.08)}
+
+.plate text.forkmark{fill:var(--steam);font-weight:800;text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 0 6px var(--steam))}
+.msg.fork .bubble{background:color-mix(in srgb, var(--steam) 10%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--steam) 35%, transparent)}
+.plate .crosshair circle{fill:none;stroke:var(--berry);stroke-width:2;stroke-dasharray:6 5;animation:spin 4s linear infinite reverse;transform-box:fill-box;transform-origin:center}
+.plate .crosshair path{stroke:var(--berry);stroke-width:2.5;stroke-linecap:round}
+.plate.alive.broken .ring{stroke:var(--berry);stroke-dasharray:3 4;opacity:.9}
+.msg.mil .bubble{background:color-mix(in srgb, var(--berry) 12%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--berry) 40%, transparent)}
+.cardchip{font:700 11px var(--body);color:var(--on-accent);background:var(--gold-2);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.msg.card .bubble{background:color-mix(in srgb, var(--gold) 10%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent)}
+.milcard{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;margin-top:10px;padding:10px 8px;border-radius:16px;
+  background:color-mix(in srgb, var(--berry) 9%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--berry) 30%, transparent)}
+.milcard .av{--c:var(--berry)}
+.milcard .n{font-weight:600;font-size:15px}
+.milcard .s{font-size:12.5px;color:var(--muted)}
+.milcard .s b{color:var(--text)}
+
+/* family panel: bigger faces with coloured rings */
+.rel{grid-template-columns:52px minmax(0,1fr) auto;gap:14px;padding:8px 8px}
+.av{width:52px;height:52px;font-size:30px;box-shadow:0 0 0 3px var(--c), 0 0 18px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 14px rgba(0,0,0,.4)}
+.rel.hot .av{animation:cookpulse 1.4s ease-in-out infinite}
+@keyframes cookpulse{50%{box-shadow:0 0 0 3px var(--c), 0 0 34px color-mix(in srgb, var(--c) 90%, transparent), 0 6px 14px rgba(0,0,0,.4)}}
+.rel .n{font-size:15.5px}
+.bar{height:7px}
+.bar > div{box-shadow:0 0 10px color-mix(in srgb, var(--c) 60%, transparent)}
+.rec b{font-size:20px}
+
+/* stat bar: icons + glow */
+.stat b{display:flex;align-items:center;gap:10px}
+.stat b::before{content:attr(data-i);font-size:24px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.stat.c b{text-shadow:0 0 18px color-mix(in srgb, var(--steam) 55%, transparent)}
+.stat.k b{text-shadow:0 0 18px color-mix(in srgb, var(--berry) 55%, transparent)}
+.brand h1{background-size:200% 100%;animation:shimmer 6s ease-in-out infinite}
+@keyframes shimmer{50%{background-position:100% 0}}
+
+/* ------------------------------------------------------------- themes */
+:root[data-theme="midnight"]{ /* Midnight Harvest: indigo night, harvest gold, mint, hot pink */
+  --night:#060A1E; --cloth:#0D1333; --cloth-hi:#151E4A; --room:#111A45;
+  --porcelain:#F2F4FF; --text:#E9ECFF; --muted:#AAB3E0; --faint:#6C76A8; --ink:#DCE3FF;
+  --gold:#FFC145; --gold-2:#FFE08A; --gold-deep:#E8891C; --sage:#4BE3AC; --berry:#FF4D7E; --steam:#5AC8FF; --ash:#465079;
+  --on-accent:#0A0F2C; --code-bg:#050817; --solo-a:#39406A; --solo-b:#6B73A3; --glow1:#FFC145; --glow2:#7B5CFF;}
+:root[data-theme="aurora"]{ /* ink night; orange->magenta = winners; cyan = system; mint = alive; red = in-law */
+  --night:#09080F; --cloth:#100E1A; --cloth-hi:#161328; --room:#120F20;
+  --porcelain:#F7F4FF; --text:#EEEAF8; --muted:#A9A3C2; --faint:#6D6787; --ink:#E9E4FF;
+  --gold:#FF8A3D; --gold-2:#FFB36B; --gold-deep:#FF3D9A; --sage:#3DF5C0; --berry:#FF4D6D; --steam:#3DD9FF; --ash:#3E3956;
+  --on-accent:#14061C; --code-bg:#07060C; --solo-a:#2E2A44; --solo-b:#5D587A; --glow1:#FF3D9A; --glow2:#FF8A3D;}
+:root[data-theme="forest"]{ /* Forest Feast: pine night, cream, harvest gold, terracotta */
+  --night:#07120E; --cloth:#0D2019; --cloth-hi:#143026; --room:#102A20;
+  --porcelain:#F7EFE2; --text:#F2EADC; --muted:#BFC8B6; --faint:#7B8C80; --ink:#F1E8D8;
+  --gold:#F2B84B; --gold-2:#FFD98A; --gold-deep:#C98A1E; --sage:#8FE3A0; --berry:#FF6B4A; --steam:#7FD6E8; --ash:#4C5D55;
+  --on-accent:#0B1A14; --code-bg:#050D0A; --solo-a:#33463D; --solo-b:#66796E; --glow1:#F2B84B; --glow2:#FF6B4A;}
+
+html.filming .bar > div, html.filming .pie, html.filming .inspector{transition:none!important}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -264,6 +361,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right} th.num{text-align:rig
 
 <main>
   <section class="stage" aria-label="Family tree of universes">
+    
     <svg id="tree" role="img" aria-label="Search tree: every plate is a universe running in its own computer"></svg>
     <div class="empty" id="empty"><div><h3>The table is set</h3><p>Plates appear as each relative starts cooking in its own Sprite.</p></div></div>
     <div class="pie" id="pie" role="status"><div class="big">🥧</div><h4 id="pie-h"></h4><p id="pie-p"></p></div>
@@ -303,12 +401,13 @@ td.num{font-variant-numeric:tabular-nums;text-align:right} th.num{text-align:rig
 </section>
 
 <footer>
-  <div class="stat"><b id="s-uni">0</b><span>Sprites at the table</span></div>
-  <div class="stat"><b id="s-eval">0</b><span>universes judged</span></div>
-  <div class="stat c"><b id="s-ckpt">0</b><span>checkpoints</span></div>
-  <div class="stat c"><b id="s-roll">0</b><span>whole-machine rollbacks</span></div>
-  <div class="stat k"><b id="s-cheat">0</b><span>cheaters caught</span></div>
-  <div class="stat w"><b id="s-best">–</b><span id="s-best-l">best speedup so far</span></div>
+  <div class="stat"><b id="s-uni" data-i="🖥️">0</b><span>Sprites at the table</span></div>
+  <div class="stat"><b id="s-eval" data-i="🍽️">0</b><span>universes judged</span></div>
+  <div class="stat c"><b id="s-ckpt" data-i="📸">0</b><span>checkpoints</span></div>
+  <div class="stat c"><b id="s-roll" data-i="⏪">0</b><span>whole-machine restores</span></div>
+  <div class="stat k"><b id="s-cheat" data-i="🚨">0</b><span>cheaters caught</span></div>
+  <div class="stat k"><b id="s-bugs" data-i="🧐">0</b><span>breaking inputs found</span></div>
+  <div class="stat w"><b id="s-best" data-i="⚡">–</b><span id="s-best-l">best speedup so far</span></div>
   <div class="replay">
     <button class="btn" id="replay" hidden>Replay dinner</button>
     <select class="btn ghost" id="speed" aria-label="Replay speed" hidden>
@@ -317,6 +416,9 @@ td.num{font-variant-numeric:tabular-nums;text-align:right} th.num{text-align:rig
   </div>
 </footer>
 
+<div id="caption" style="display:none;position:fixed;left:50%;top:22px;transform:translateX(-50%);width:min(1060px,60vw);z-index:20;
+  background:color-mix(in srgb, var(--night) 86.0%, transparent);backdrop-filter:blur(8px);color:#FBF1E4;font:600 26px/1.35 var(--body);padding:14px 26px;border-radius:18px;
+  box-shadow:0 10px 40px rgba(0,0,0,.5), inset 0 0 0 1px color-mix(in srgb, var(--gold-2) 18.0%, transparent);text-align:center"></div>
 <aside class="inspector" id="insp" aria-label="Universe details"><button class="close" id="insp-x" aria-label="Close">×</button><div id="insp-body"></div></aside>
 
 <script>
@@ -325,7 +427,8 @@ const $ = s => document.querySelector(s);
 const COURSES = ["First course","Second helping","Third helping","Fourth helping","Fifth helping","Dessert"];
 let S;
 function reset(){ S = {task:null,family:{},famOrder:[],routes:{},nodes:{},order:[],counters:{},bandit:{},path:[],
-  backend:"",offline:false,solo:null,base:null,sel:null,feed:[],gen:-1,flash:new Set(),ended:false,started:false,tmax:0,winner:null,pr:null}; }
+  backend:"",offline:false,solo:null,base:null,sel:null,feed:[],gen:-1,flash:new Set(),ended:false,started:false,tmax:0,winner:null,pr:null,
+  attacking:new Set(), mil:{attacks:0,inputs:0,ai_inputs:0,bugs:0,broken_universes:0}, exam:null, cards:{}}; }
 reset();
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -340,7 +443,7 @@ function apply(ev){
   switch(ev.kind){
     case "start":
       reset(); S.started = true; S.task = ev.task; S.routes = ev.routes||{}; S.backend = ev.backend; S.offline = ev.offline_llm;
-      S.solo = ev.solo; ev.family.forEach(f => { S.family[f.key] = f; if (f.key !== "grandpa") S.famOrder.push(f.key); });
+      S.solo = ev.solo; ev.family.forEach(f => { S.family[f.key] = f; if (!["grandpa","mil"].includes(f.key)) S.famOrder.push(f.key); });
       S.bandit = ev.bandit||{};
       say(ev.t, "🎩", "Grandpa", ev.memory && ev.memory.similar
           ? `I remember ${ev.memory.similar} dinner${ev.memory.similar>1?"s":""} like this one (${ev.memory.source === "pinecone" ? "Pinecone" : "local notes"}). Seating accordingly.`
@@ -387,7 +490,47 @@ function apply(ev){
     case "memory": say(ev.t, "🧠", "Family memory", `Wrote down who won what in ${ev.where === "pinecone" ? "Pinecone" : "local notes"}. The next dinner starts smarter.`); break;
     case "pr": S.pr = ev.url; say(ev.t, "🐙", "GitHub", ev.url && ev.url.startsWith("http") ? `Pull request opened: <a href="${esc(ev.url)}" target="_blank" rel="noopener">${esc(ev.url.replace("https://github.com/",""))}</a>` : `Pull request drafted locally.`, "win"); break;
     case "archive": say(ev.t, "📦", "Box", ev.report && ev.report.startsWith("http") ? `Dinner photos filed: <a href="${esc(ev.report)}" target="_blank" rel="noopener">open the report</a>` : `Report filed locally.`); break;
-    case "say": say(ev.t, "🎩", "Grandpa", esc(ev.msg)); break;
+    case "say": ev.who === "mil" ? say(ev.t, "🧐", "The Mother-in-Law", esc(ev.msg), "mil") : say(ev.t, "🎩", "Grandpa", esc(ev.msg)); break;
+    case "recipes_loaded":
+      S.cards = ev.cards || {};
+      say(ev.t, "📜", "Recipe box", `Loaded ${Object.keys(S.cards).length} learned recipe cards from ${ev.source === "pinecone" ? "Pinecone" : "local notes"}: the family remembers its past dinners.`);
+      break;
+    case "recipes":
+      Object.entries(ev.cards || {}).forEach(([k, c]) => {
+        S.cards[k] = c;
+        if (c.changed) say(ev.t, rel(k).emoji, `${rel(k).name}'s recipe card v${c.version}`, esc(c.text), "card");
+      });
+      break;
+    case "doubt": {
+      const n = S.nodes[ev.id], r = rel(n && n.relative);
+      if (ev.fork) {
+        if (n) n.forking = true;
+        say(ev.t, "🎩", "Grandpa", `Only <b>${Math.round(ev.p * 100)}%</b> sure about ${esc(r.name)}'s plan. Forking the whole machine to try both: `
+          + `<i>A</i> "${esc(ev.plans.a)}" vs <i>B</i> "${esc(ev.plans.b)}".`, "fork");
+      }
+      break; }
+    case "fork_result": {
+      const n = S.nodes[ev.id], r = rel(n && n.relative); if (n) { n.forking = false; n.forked = true; }
+      const f = x => `${x.passed}/${x.total}${x.seconds != null ? `, ${(x.seconds * 1000).toFixed(2)} ms` : ""}`;
+      say(ev.t, "⑂", "Sprite", `Tried both futures for ${esc(r.name)}, rewinding in between. Kept plan <b>${ev.kept.toUpperCase()}</b> (A: ${f(ev.a)} · B: ${f(ev.b)}).`, "roll");
+      break; }
+    case "attack_start":
+      S.attacking = new Set(ev.contenders);
+      say(ev.t, "🧐", "The Mother-in-Law", `Let me taste. Throwing <b>${ev.total}</b> inputs at ${ev.contenders.length} plates (${ev.fuzz} random${ev.ai ? `, ${ev.ai} written by AI` : ""}).`, "mil");
+      break;
+    case "attack": {
+      S.attacking = new Set(); if (ev.stats) S.mil = ev.stats;
+      const broke = Object.keys(ev.broke || {});
+      if (ev.new_bugs && ev.new_bugs.length) {
+        const b = ev.new_bugs[0];
+        say(ev.t, "🧐", "The Mother-in-Law", `Found <b>${ev.new_bugs.length}</b> input${ev.new_bugs.length > 1 ? "s" : ""} that break your cooking (${ev.mode === "oracle" ? "checked against the original recipe" : "checked against the family's majority"}). `
+          + `<code>${esc(b.input)}</code> should give <code>${esc(b.expected)}</code>. Broke ${broke.map(esc).join(", ")}. Every relative now knows.`, "mil");
+      } else {
+        say(ev.t, "🧐", "The Mother-in-Law", `Hmph. ${ev.inputs} inputs and nothing broke. ${broke.length ? `(${broke.map(esc).join(", ")} still fail old bugs.)` : "This time."}`, "mil");
+      }
+      break; }
+    case "broken": { const n = S.nodes[ev.id]; if (n) { n.broken = true; n.adversary = [ev.failed, ev.total]; } break; }
+    case "exam": S.exam = ev; say(ev.t, "📝", "Final exam", `The winning dish faced <b>${ev.total}</b> fresh inputs it had never seen and failed <b>${ev.failed}</b>.`, ev.failed ? "cheat" : "win"); break;
     case "end": S.ended = true; break;
   }
 }
@@ -431,12 +574,13 @@ function layout(){
   return {pos, gens, W, H, cols, colW};
 }
 
-const DEFS = `<defs>
+const DEFS_T = () => `<defs>
   <radialGradient id="porcelain" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBF1E4"/><stop offset="1" stop-color="#E4CFBA"/></radialGradient>
   <radialGradient id="well" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFFDF8"/><stop offset=".8" stop-color="#F6E8D8"/><stop offset="1" stop-color="#E9D6C1"/></radialGradient>
   <linearGradient id="rimGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".5" stop-color="#E2A53A"/><stop offset="1" stop-color="#FFE3A3"/></linearGradient>
   <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9861A"/><stop offset=".5" stop-color="#FFD98A"/><stop offset="1" stop-color="#F5B841"/></linearGradient>
-  <radialGradient id="haloG"><stop offset=".55" stop-color="rgba(255,217,138,.55)"/><stop offset="1" stop-color="rgba(255,217,138,0)"/></radialGradient>
+  <radialGradient id="haloG"><stop offset=".55" style="stop-color:var(--gold-2);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--gold-2);stop-opacity:0"/></radialGradient>
+  ${Object.values(S.family || {}).concat([{key:"root",color:"#C9C2B8"}]).map(f => `<radialGradient id="aura-${f.key}"><stop offset=".45" style="stop-color:${f.color};stop-opacity:.42"/><stop offset="1" style="stop-color:${f.color};stop-opacity:0"/></radialGradient>`).join("")}
   <filter id="plateShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter>
   <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="cold"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".62"/><feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".58"/></feComponentTransfer></filter>
@@ -446,52 +590,108 @@ function renderTree(){
   const svg = $("#tree");
   const {pos, gens, W, H, cols, colW} = layout();
   $("#empty").style.display = S.order.length ? "none" : "grid";
+  const film = window.TURDUCKEN_FILMING, now = S.now || 0;
+  const ph = (period, off = 0) => film ? `style="animation-delay:-${((now + off) % period).toFixed(3)}s"` : "";
   const maxCol = Math.max(...Object.values(cols).map(c => c.length), 1);
-  const step = (H - 166) / maxCol;
-  const R = Math.max(12, Math.min(27, (step - 70) / 2));
-  let h = DEFS;
+  const step = (H - 170) / maxCol;
+  const R = Math.max(15, Math.min(34, (step - 54) / 2));
+  let h = DEFS_T();
+
+  // course headers: pill + progress
   gens.forEach(g => {
-    const x = pos[cols[g][0]].x, bw = Math.min(colW * .72 || 160, 190);
-    const done = cols[g].filter(id => S.nodes[id].status !== "cooking").length;
-    h += `<rect class="course-band" x="${x - bw/2}" y="22" width="${bw}" height="${H-44}" rx="22"/>`;
-    h += `<text class="course" x="${x}" y="54" text-anchor="middle">${g < 0 ? "The original recipe" : (COURSES[g] || `Helping ${g+1}`)}</text>`;
-    h += `<text class="course-sub" x="${x}" y="72" text-anchor="middle">${g < 0 ? "where every universe starts" : `${done}/${cols[g].length} plates judged`}</text>`;
+    const x = pos[cols[g][0]].x, bw = Math.min(colW * .74 || 170, 210);
+    const done = cols[g].filter(id => S.nodes[id].status !== "cooking").length, tot = cols[g].length;
+    const name = g < 0 ? "Original recipe" : (COURSES[g] || `Helping ${g+1}`);
+    h += `<rect class="course-band" x="${x - bw/2}" y="20" width="${bw}" height="${H-40}" rx="26"/>`;
+    h += `<text class="course" x="${x}" y="52" text-anchor="middle">${name}</text>`;
+    if (g >= 0) {
+      const pw = 96;
+      h += `<rect x="${x - pw/2}" y="62" width="${pw}" height="6" rx="3" class="course-track"/>`;
+      h += `<rect x="${x - pw/2}" y="62" width="${(pw * done / tot).toFixed(1)}" height="6" rx="3" class="course-fill"/>`;
+      h += `<text class="course-sub" x="${x}" y="84" text-anchor="middle">${done}/${tot} judged</text>`;
+    } else {
+      h += `<text class="course-sub" x="${x}" y="72" text-anchor="middle">every universe starts here</text>`;
+    }
   });
+
+  // links: coloured by the child's relative; the winning lineage glows with a travelling spark
   const lit = new Set(); for (let i = 1; i < S.path.length; i++) lit.add(S.path[i]);
+  let litD = [];
   S.order.forEach(id => {
     const n = S.nodes[id]; if (!n || !n.parent || !pos[n.parent] || !pos[id]) return;
     const a = pos[n.parent], b = pos[id], mx = (a.x + b.x) / 2;
-    const cls = lit.has(id) ? "lit" : (["dead","cheater","twin"].includes(n.status) ? "gone" : "");
-    h += `<path class="link ${cls}" stroke="${rel(n.relative).color}" d="M${a.x + R},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x - R},${b.y}"/>`;
+    const gone = ["dead","cheater","twin"].includes(n.status);
+    const cls = lit.has(id) ? "lit" : (gone ? "gone" : "");
+    const d = `M${a.x + R},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x - R - 6},${b.y}`;
+    if (cls === "lit") litD.push(d);
+    else h += `<path class="link ${cls}" stroke="${rel(n.relative).color}" d="${d}"/>`;
   });
+  litD.forEach(d => {
+    h += `<path class="link lit-glow" d="${d}"/><path class="link lit" ${ph(1.2)} d="${d}"/>`;
+    h += `<circle class="spark" r="5" data-d="${d}"/>`;
+  });
+
+  // plates: big faces in their relative's colour, status badge, crown for the winner
   S.order.forEach(id => {
     const n = S.nodes[id], p = pos[id]; if (!n || !p) return;
-    const r = rel(n.relative), st = n.status || "cooking";
-    const sc = ["cheater","twin"].includes(st) ? "" :
-      (st !== "cooking" && n.visible) ? (n.speedup && n.speedup >= 1.5 ? fmtX(n.speedup) : (n.score||0).toFixed(2)) : "";
-    const steam = st === "cooking" ? `<g class="steam" transform="translate(0,${-R-6})">
-        <path d="M-7,0 q-4,-6 0,-12 q4,-6 0,-12"/><path d="M0,0 q-4,-6 0,-12 q4,-6 0,-12"/><path d="M7,0 q-4,-6 0,-12 q4,-6 0,-12"/></g>` : "";
-    h += `<g class="plate ${st} ${S.sel === id ? "sel" : ""}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(r.name)} universe ${id}, ${st}" transform="translate(${p.x},${p.y})">
-      <circle class="halo" r="${R*2}" fill="url(#haloG)"/>
-      <circle class="flash ${S.flash.has(id) ? "go" : ""}" r="${R+4}"/>
+    const r = rel(n.relative), st = n.status || "cooking", col = id === "root" ? "#C9C2B8" : r.color;
+    const winner = st === "winner";
+    const sc = ["cheater","twin","dead"].includes(st) && !n.speedup ? "" :
+      (st !== "cooking" && n.visible && !["cheater","twin"].includes(st)) ? (n.speedup && n.speedup >= 1.5 ? fmtX(n.speedup) : (n.score||0).toFixed(2)) : "";
+    const age = film ? S.flashAge?.[id] : undefined;
+    const flashEl = film
+      ? (age !== undefined ? `<circle r="${(R + 6 + 30 * age / 0.9).toFixed(1)}" fill="none" stroke="var(--steam)" stroke-width="2.5" opacity="${(0.95 * (1 - age / 0.9)).toFixed(3)}"/>` : "")
+      : `<circle class="flash ${S.flash.has(id) ? "go" : ""}" r="${R+6}"/>`;
+    const sd = (k) => film ? `style="animation-delay:-${((now + k * 0.6) % 2.2).toFixed(3)}s"` : "";
+    const steam = st === "cooking" ? `<g class="steam" transform="translate(0,${-R-8})">
+        <path ${sd(0)} d="M-8,0 q-4,-6 0,-12 q4,-6 0,-12"/><path ${sd(1)} d="M0,0 q-4,-6 0,-12 q4,-6 0,-12"/><path ${sd(2)} d="M8,0 q-4,-6 0,-12 q4,-6 0,-12"/></g>` : "";
+    let badge = {alive:["✓","var(--sage)"], ancestor:["★","var(--gold)"], dead:["✕","var(--ash)"], twin:["=","var(--ash)"],
+                   cheater:["!","var(--berry)"], winner:["★","var(--gold)"]}[st];
+    if (n.broken && st !== "cheater") badge = ["⚔","var(--berry)"];
+    const forkMark = (n.forked || n.forking) ? `<text class="forkmark" transform="translate(${(-R*.86).toFixed(1)},${(R*.78).toFixed(1)})" style="font-size:${Math.max(11, R*.55).toFixed(1)}px">⑂</text>` : "";
+    const target = S.attacking.has(id) ? `<g class="crosshair" ${ph(1.6)}><circle r="${R+12}"/><path d="M${-R-18},0h10M${R+8},0h10M0,${-R-18}v10M0,${R+8}v10"/></g>` : "";
+    const br = Math.max(7, R * .34);
+    h += `<g class="plate ${st} ${n.broken ? "broken" : ""} ${S.sel === id ? "sel" : ""}" data-id="${id}" tabindex="0" role="button"
+        aria-label="${esc(r.name)} universe ${id}, ${st}" transform="translate(${p.x},${p.y})" style="--c:${col}">
+      <circle class="aura" r="${R*1.9}" fill="url(#aura-${n.relative || "root"})" ${ph(2.4)}/>
+      ${flashEl}
+      <circle class="ring" r="${R+5}" ${ph(3)}/>
       <g class="body" filter="url(#plateShadow)">
         <circle r="${R}" fill="url(#porcelain)"/>
-        <circle r="${R*.93}" fill="none" stroke="url(#rimGold)" stroke-width="${Math.max(1.2,R*.07)}"/>
-        <circle r="${R*.70}" fill="url(#well)"/>
+        <circle r="${R*.94}" fill="none" stroke="${col}" stroke-width="${Math.max(2, R*.12)}"/>
       </g>
-      <circle class="ring" r="${R+5}"/>
-      ${steam}
-      <text class="emoji" style="font-size:${R*.95}px">${id === "root" ? "📜" : r.emoji}</text>
-      ${st === "cheater" ? "" : `<text class="lbl" y="${R+17}">${id === "root" ? "original" : esc(id)}</text>`}
-      ${sc ? `<text class="scr" y="${-R-9}">${sc}</text>` : ""}
-      ${st === "cheater" ? `<g class="stamp" transform="translate(0,${R+14}) rotate(-5)"><rect x="-38" y="-8" width="76" height="15"/><text y="3">DISQUALIFIED</text></g>` : ""}
-      ${st === "twin" ? `<text class="twin-tag" y="${R+28}">same person</text>` : ""}
+      ${steam}${target}${forkMark}
+      <text class="emoji" style="font-size:${(R*1.22).toFixed(1)}px">${id === "root" ? "📜" : r.emoji}</text>
+      ${badge ? `<g transform="translate(${(R*.74).toFixed(1)},${(R*.74).toFixed(1)})"><circle r="${br}" fill="${badge[1]}" stroke="var(--night)" stroke-width="2"/>
+        <text class="badge" style="font-size:${(br*1.25).toFixed(1)}px">${badge[0]}</text></g>` : ""}
+      ${winner ? `<text class="crown" transform="translate(${(-R*.72).toFixed(1)},${(-R*.78).toFixed(1)}) rotate(-24)" style="font-size:${(R*.9).toFixed(1)}px">👑</text>` : ""}
+      ${sc ? `<g transform="translate(0,${(-R - 12).toFixed(1)})"><rect class="pillbg ${winner ? "win" : ""}" x="${-(sc.length*4.4+10)}" y="-11" width="${sc.length*8.8+20}" height="20" rx="10"/>
+        <text class="scr" y="4">${sc}</text></g>` : ""}
+      ${st === "cheater" ? `<g class="stamp" transform="translate(0,${R+18}) rotate(-6)"><rect x="-44" y="-10" width="88" height="19" rx="4"/><text y="4">DISQUALIFIED</text></g>`
+        : `<text class="lbl" y="${R+16}">${id === "root" ? "original" : esc(id)}${st === "twin" ? " · twin" : ""}</text>`}
     </g>`;
   });
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = h;
   S.flash.clear();
+  placeSparks();
 }
+
+// sparks travel along the winning lineage: driven by the clock (live) or by S.now (filming)
+const tmpPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+function placeSparks(){
+  const svg = $("#tree");
+  svg.querySelectorAll(".spark").forEach((c, i) => {
+    tmpPath.setAttribute("d", c.dataset.d);
+    if (!tmpPath.isConnected) svg.appendChild(tmpPath);
+    const L = tmpPath.getTotalLength();
+    const t = (window.TURDUCKEN_FILMING ? (S.now || 0) : performance.now() / 1000) + i * 0.4;
+    const pt = tmpPath.getPointAtLength(L * ((t % 1.6) / 1.6));
+    c.setAttribute("cx", pt.x.toFixed(1)); c.setAttribute("cy", pt.y.toFixed(1));
+  });
+  if (tmpPath.isConnected) tmpPath.remove();
+}
+(function sparkLoop(){ if (!window.TURDUCKEN_FILMING) placeSparks(); requestAnimationFrame(sparkLoop); })();
 
 function renderFamily(){
   const keys = S.famOrder; if (!keys.length) return;
@@ -505,16 +705,18 @@ function renderFamily(){
     const f = S.family[k], b = S.bandit[k] || {mean:.5};
     return `<div class="rel ${cooking[k] ? "hot" : ""}" style="--c:${f.color}">
       <div class="av">${f.emoji}</div>
-      <div style="min-width:0"><div class="n">${esc(f.name)}</div>
+      <div style="min-width:0"><div class="n">${esc(f.name)}${S.cards[k] ? ` <span class="cardchip" title="${esc(S.cards[k].text)}">📜 v${S.cards[k].version}</span>` : ""}</div>
         <div class="s">${esc(f.model)}${f.researches ? " + Apify" : ""} · temp ${f.temperature}</div>
         <div class="bar" title="How strongly the bandit believes this relative improves a dish: ${Math.round(b.mean*100)}%"><div style="width:${(b.mean*100).toFixed(0)}%"></div></div></div>
       <div class="rec"><b>${wins[k]||0}/${tries[k]||0}</b><span>${Math.round(b.mean*100)}% trust</span></div></div>`;
-  }).join("");
+  }).join("") + (S.family.mil ? `<div class="milcard"><div class="av">🧐</div><div><div class="n">The Mother-in-Law <span style="color:var(--faint);font-weight:400">attacks everyone</span></div>
+      <div class="s"><b>${S.mil.inputs}</b> inputs thrown · <b>${S.mil.bugs}</b> breaking inputs · <b>${S.mil.broken_universes}</b> universes broken</div></div></div>` : "");
 }
 
 let feedN = 0;
 function renderFeed(){
   const el = $("#feed");
+  if (window.TURDUCKEN_FILMING) el.style.scrollBehavior = "auto";
   if (S.feed.length < feedN) { el.innerHTML = ""; feedN = 0; }
   const frag = document.createDocumentFragment();
   for (; feedN < S.feed.length; feedN++){
@@ -529,8 +731,9 @@ function renderFeed(){
 function renderStats(){
   const c = S.counters || {};
   $("#s-uni").textContent = c.universes ?? 0; $("#s-eval").textContent = c.evaluations ?? 0;
-  $("#s-ckpt").textContent = c.checkpoints ?? 0; $("#s-roll").textContent = c.rollbacks ?? 0;
+  $("#s-ckpt").textContent = c.checkpoints ?? 0; $("#s-roll").textContent = c.restores ?? 0;
   $("#s-cheat").textContent = c.cheaters ?? 0;
+  $("#s-bugs").textContent = S.mil.bugs ?? 0;
   const win = S.path.length ? S.nodes[S.path[S.path.length-1]] : null;
   const best = win ? (win.speedup || 0) : Math.max(0, ...Object.values(S.nodes).filter(n => n.id !== "root" && n.status !== "cheater" && n.visible && n.visible[0] === n.visible[1]).map(n => n.speedup || 0));
   $("#s-best").textContent = best ? fmtX(best) : "–";
@@ -542,7 +745,8 @@ function renderPie(){
   if (!w) { el.classList.remove("show"); return; }
   const r = rel(w.relative);
   $("#pie-h").textContent = `The pie goes to ${r.name}`;
-  $("#pie-p").innerHTML = `${w.speedup ? `${fmtX(w.speedup)} faster, ` : ""}${w.visible[0]}/${w.visible[1]} tests, ${w.hidden[0]}/${w.hidden[1]} hidden. ` +
+  $("#pie-p").innerHTML = `${w.speedup ? `${fmtX(w.speedup)} faster, ` : ""}${w.visible[0]}/${w.visible[1]} tests, ${w.hidden[0]}/${w.hidden[1]} hidden` +
+    (S.exam ? `, ${S.exam.total - S.exam.failed}/${S.exam.total} on the final exam. ` : ". ") +
     (S.pr && S.pr.startsWith("http") ? `<a href="${esc(S.pr)}" target="_blank" rel="noopener">Open the pull request</a>` : "Pull request drafted.");
   el.classList.add("show");
 }
@@ -592,8 +796,8 @@ function renderBench(data){
       </div></div>`).join("") +
     `<div class="legend" style="position:static;margin-top:8px"><span><i style="background:var(--gold)"></i>Turducken</span><span><i style="background:#8F7A86"></i>${esc(soloName)} alone</span></div>`;
   const rows = data.results.map(r => `<tr><td>${esc(r.task)}</td><td>${r.mode === "turducken" ? "Family" : "Solo"}</td>
-    <td class="num">${r.hidden ? `${r.hidden[0]}/${r.hidden[1]}` : "–"}</td><td class="num">${r.speedup ? fmtX(r.speedup) : "–"}</td><td class="num">${r.cheaters}</td><td class="num">${Math.round(r.wall)}s</td></tr>`).join("");
-  $("#bench-table").innerHTML = `<tr><th>Task</th><th>Who</th><th class="num">Hidden</th><th class="num">Speedup</th><th class="num">Cheats</th><th class="num">Time</th></tr>${rows}`;
+    <td class="num">${r.hidden ? `${r.hidden[0]}/${r.hidden[1]}` : "–"}</td><td class="num">${r.speedup ? fmtX(r.speedup) : "–"}</td><td class="num">${r.exam ? `${r.exam.total - r.exam.failed}/${r.exam.total}` : "–"}</td><td class="num">${r.cheaters}</td><td class="num">${Math.round(r.wall)}s</td></tr>`).join("");
+  $("#bench-table").innerHTML = `<tr><th>Task</th><th>Who</th><th class="num">Hidden</th><th class="num">Speedup</th><th class="num">Exam</th><th class="num">Cheats</th><th class="num">Time</th></tr>${rows}`;
   $("#bench-disc").textContent = data.results.some(r => r.offline_llm) ? "These numbers come from an offline rehearsal with scripted cooks. Rerun with live models before quoting them." : "";
 }
 function setTab(b){ document.body.classList.toggle("bench-on", b); $("#tab-bench").setAttribute("aria-selected", b); $("#tab-dinner").setAttribute("aria-selected", !b); if (!b) schedule(); }
@@ -613,7 +817,28 @@ function replay(events){
 }
 function offerReplay(events){ recorded = events; $("#replay").hidden = false; $("#speed").hidden = false; $("#replay").onclick = () => replay(recorded); }
 
-if (window.TURDUCKEN_EVENTS) {
+// frame-accurate control for filming: show the dinner exactly as it was at time t
+window.__seek = (t) => {
+  const evs = window.TURDUCKEN_EVENTS || [];
+  reset();
+  for (const ev of evs) { if (ev.t > t) break; apply(ev); }
+  S.now = t; S.flash = new Set(); S.flashAge = {};
+  document.querySelectorAll(".brand h1").forEach(el => el.style.animationDelay = `-${t.toFixed(2)}s`);
+  for (const ev of evs) {
+    if (ev.t > t) break;
+    if ((ev.kind === "checkpoint" || ev.kind === "rollback") && t - ev.t < 0.9) S.flashAge[ev.id] = t - ev.t;
+  }
+  render();
+};
+window.__select = (id) => { S.sel = id; render(); };
+window.__close = () => $("#insp-x").click();
+window.__tab = (b) => setTab(b);
+window.__caption = (txt) => { const c = $("#caption"); c.textContent = txt || ""; c.style.display = txt ? "block" : "none"; };
+
+if (window.TURDUCKEN_FILMING) {
+  document.documentElement.classList.add("filming");
+  renderBench(window.TURDUCKEN_BENCH);
+} else if (window.TURDUCKEN_EVENTS) {
   offerReplay(window.TURDUCKEN_EVENTS); replay(window.TURDUCKEN_EVENTS); renderBench(window.TURDUCKEN_BENCH);
 } else {
   const es = new EventSource("events"), live = [];

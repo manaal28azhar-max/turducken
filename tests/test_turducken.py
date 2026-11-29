@@ -134,3 +134,25 @@ def test_system_one_schema_and_answers():
                               "q": {"type": "score", "score": 3.0}}, qs)
     assert ans["cheat"]["value"] is True and abs(ans["cheat"]["p"] - .93) < 1e-9
     assert abs(ans["q"]["value"] - 0.75) < 1e-9
+
+
+def test_mother_in_law_catches_what_hidden_tests_miss(tmp_path):
+    """A str.split() rewrite passes every visible and hidden test, but not her oracle."""
+    from turducken.adversary import MotherInLaw
+    from turducken.search import Node
+    task = Task.load(ROOT / "tasks" / "wordfreq")
+    be = LocalBackend(tmp_path)
+    u = be.universe("mil")
+    u.upload_tar(task.tarball())
+    clean = u.checkpoint("clean")
+    k = Kitchen.build(tmp_path, offline=True)
+    good = Node("good", "root", "aunt", 0, files={"wordfreq.py": task.repo_files()["wordfreq.py"]})
+    bad = Node("bad", "root", "uncle", 0, files={"wordfreq.py":
+        "from collections import Counter\n\ndef top_words(text, k):\n"
+        "    c = Counter(text.lower().split())\n    return sorted(c.items(), key=lambda p: (-p[1], p[0]))[:k]\n"})
+    mil = MotherInLaw(k, task, lambda *a, **kw: None, seed=1)
+    v = mil.attack(u, clean, 0, [good, bad], {})
+    assert v["good"]["failed"] == 0
+    assert v["bad"]["failed"] > 0
+    assert "LETTERS FROM THE MOTHER-IN-LAW" in mil.letters()
+    assert mil.failures_for_memory()

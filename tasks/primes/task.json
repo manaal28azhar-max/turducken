@@ -15,5 +15,9 @@
   "edit_files": [
     "primes.py"
   ],
+  "entry": "primes:count_primes",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    return [[k] for k in (0, 1, 2, 3, 4)] + [[rng.randint(0, 400)] for _ in range(n)]",
   "research_query": "fastest pure python prime counting sieve of eratosthenes bytearray"
 }

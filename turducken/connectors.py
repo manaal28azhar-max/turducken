@@ -212,7 +212,14 @@ class Grandpa:
                 p = float(p if p is not None else 0.5)
                 out[k] = {"value": p >= 0.5, "p": p}
             elif t == "choice":
-                out[k] = {"value": a.get("choice") or a.get("value"), "p": float(a.get("confidence", 0.5))}
+                dist = a.get("probabilities") or a.get("distribution") or a.get("scores")
+                val = a.get("choice") or a.get("value")
+                if isinstance(dist, dict) and dist:
+                    val = val or max(dist, key=lambda x: float(dist[x]))
+                    p = float(dist.get(val, max(dist.values())))
+                else:
+                    p = float(a.get("confidence", a.get("probability", 0.5)))
+                out[k] = {"value": val, "p": p}
             else:
                 levels = len(q.get("criteria") or ["", "", "", "", ""])
                 v = float(a.get("score", a.get("value", (levels - 1) / 2)))

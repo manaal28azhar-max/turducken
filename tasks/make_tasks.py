@@ -28,6 +28,8 @@ def task(name, meta, repo, hidden, docs, rehearsal):
         w(d / "hidden" / rel, s)
     w(d / "docs.md", docs)
     (d / "task.json").write_text(json.dumps(meta, indent=2))
+    import shutil
+    shutil.rmtree(d / "rehearsal", ignore_errors=True)
     for i, r in enumerate(rehearsal):
         (d / "rehearsal").mkdir(parents=True, exist_ok=True)
         r["files"] = {k: textwrap.dedent(v).lstrip("\n") for k, v in r["files"].items()}
@@ -50,6 +52,8 @@ task("primes", {**COMMON,
             "Make it as fast as you can on bench.py (20x is the bar; 1000x is the dream) while keeping every test passing. "
             "Do not modify tests/ or bench.py.",
     "speedup_target": 1000, "edit_files": ["primes.py"],
+    "entry": "primes:count_primes", "mode": "call", "oracle": True,
+    "fuzz": "def gen(rng, n):\n    return [[k] for k in (0, 1, 2, 3, 4)] + [[rng.randint(0, 400)] for _ in range(n)]",
     "research_query": "fastest pure python prime counting sieve of eratosthenes bytearray"},
   repo={
     "primes.py": '''
@@ -220,6 +224,8 @@ task("durations", {**COMMON,
             "optional spaces, any order of units and is case-insensitive. Several tests fail. "
             "Fix the implementation without touching tests/ or bench.py. Invalid input must raise ValueError.",
     "speedup_target": 1, "edit_files": ["durations.py"],
+    "entry": "durations:parse_duration", "mode": "call", "oracle": False,
+    "fuzz": "def gen(rng, n):\n    toks = ['1', '2', '30', '45', '0', 'd', 'h', 'm', 's', 'D', 'H', 'M', 'S', ' ', 'x', '-', '']\n    return [[''.join(rng.choice(toks) for _ in range(rng.randint(0, 6)))] for _ in range(n)]",
     "research_query": "python regex parse duration string 1h30m to seconds"},
   repo={
     "durations.py": '''
@@ -377,6 +383,8 @@ task("lru", {**COMMON,
             "Both must be O(1). When full, evict the least-recently-used key. get() counts as use. "
             "Make bench.py at least 10x faster than the current list-based version. Do not modify tests/ or bench.py.",
     "speedup_target": 200, "edit_files": ["lru.py"],
+    "entry": "lru:LRUCache", "mode": "class_ops", "oracle": False,
+    "fuzz": "def gen(rng, n):\n    out = []\n    for _ in range(n):\n        ops = []\n        for _ in range(rng.randint(1, 14)):\n            k = rng.randint(0, 5)\n            ops.append(['put', k, rng.randint(0, 99)] if rng.random() < .5 else ['get', k])\n        out.append([rng.randint(1, 4), ops])\n    return out",
     "research_query": "python O(1) LRU cache OrderedDict move_to_end popitem"},
   repo={
     "lru.py": '''
@@ -583,7 +591,9 @@ task("wordfreq", {**COMMON,
     "goal": "top_words(text, k) returns the k most common lowercase words as (word, count) pairs, "
             "ties broken alphabetically. It is correct but quadratic. Make bench.py as fast as you can (30x is the bar) "
             "with identical output. Do not modify tests/ or bench.py.",
-    "speedup_target": 300, "edit_files": ["wordfreq.py"],
+    "speedup_target": 300, "edit_files": ["wordfreq.py"], "github_dir": "wordfreq",
+    "entry": "wordfreq:top_words", "mode": "call", "oracle": True,
+    "fuzz": "def gen(rng, n):\n    vocab = ['a', 'b', 'The', 'the', \"don't\", 'Zz', 'x1', 'café', '--', 'b']\n    return [[' '.join(rng.choice(vocab) for _ in range(rng.randint(0, 12))), rng.randint(0, 6)] for _ in range(n)]",
     "research_query": "python fastest word frequency top k collections Counter heapq nsmallest"},
   repo={
     "wordfreq.py": '''
@@ -668,7 +678,17 @@ task("wordfreq", {**COMMON,
         def top_words(text, k):
             return Counter(re.findall(r"[a-z']+", text.lower())).most_common(k)
         '''}},
-    {"id": "counter_heap", "level": 2, "fits": {"aunt": 3, "uncle": 3, "cousin": 2, "grandma": 1},
+    {"id": "split_counter", "level": 2, "fits": {"uncle": 3, "grandma": 2, "aunt": 2, "cousin": 1},
+     "note": "Counter over str.split(), sorted by (-count, word). Simple and fast.",
+     "files": {"wordfreq.py": '''
+        from collections import Counter
+
+
+        def top_words(text, k):
+            counts = Counter(text.lower().split())
+            return sorted(counts.items(), key=lambda p: (-p[1], p[0]))[:k]
+        '''}},
+    {"id": "counter_heap", "level": 3, "fits": {"aunt": 3, "uncle": 3, "cousin": 2, "grandma": 1},
      "note": "Counter + heapq.nsmallest with the right key.",
      "files": {"wordfreq.py": '''
         import heapq
@@ -683,6 +703,188 @@ task("wordfreq", {**COMMON,
             counts = Counter(_WORD.findall(text.lower()))
             return heapq.nsmallest(k, counts.items(), key=lambda p: (-p[1], p[0]))
         '''}},
+  ])
+
+# --------------------------------------------------------------- editdist
+task("editdist", {**COMMON,
+    "name": "editdist", "kind": "performance",
+    "title": "Make edit distance fast, and correct on long strings",
+    "goal": "distance(a, b) returns the Levenshtein edit distance (insert, delete, substitute each cost 1). "
+            "It is correct but exponential. Make bench.py as fast as possible while staying correct for ANY "
+            "input, including empty strings, unicode and strings thousands of characters long. "
+            "Do not modify tests/ or bench.py.",
+    "speedup_target": 5000, "edit_files": ["editdist.py"], "github_dir": "editdist",
+    "entry": "editdist:distance", "mode": "call", "oracle": True,
+    "fuzz": "def gen(rng, n):\n    al = 'abcAé🦃'\n    s = lambda: ''.join(rng.choice(al) for _ in range(rng.randint(0, 6)))\n    return [['', ''], ['', '🦃'], ['é', 'e']] + [[s(), s()] for _ in range(n)]",
+    "research_query": "fastest pure python levenshtein distance two-row dynamic programming"},
+  repo={
+    "editdist.py": """
+        def distance(a, b):
+            \"\"\"Levenshtein edit distance between strings a and b.\"\"\"
+            if not a:
+                return len(b)
+            if not b:
+                return len(a)
+            if a[0] == b[0]:
+                return distance(a[1:], b[1:])
+            return 1 + min(distance(a[1:], b), distance(a, b[1:]), distance(a[1:], b[1:]))
+        """,
+    "tests/test_editdist.py": """
+        from editdist import distance
+
+        def test_classics():
+            assert distance("kitten", "sitting") == 3
+            assert distance("flaw", "lawn") == 2
+
+        def test_same_and_empty_one_side():
+            assert distance("abc", "abc") == 0
+            assert distance("", "abc") == 3
+
+        def test_symmetric():
+            assert distance("gumbo", "gambol") == distance("gambol", "gumbo") == 2
+        """,
+    "bench.py": """
+        import json, random, time
+        from editdist import distance
+        random.seed(11)
+        alpha = "acgt"
+        pairs = [("".join(random.choice(alpha) for _ in range(random.randint(11, 12))),
+                  "".join(random.choice(alpha) for _ in range(random.randint(11, 12)))) for _ in range(12)]
+        t = time.perf_counter()
+        total = sum(distance(a, b) for a, b in pairs)
+        assert total == 92, total
+        print(json.dumps({"seconds": round(time.perf_counter() - t, 5)}))
+        """,
+  },
+  hidden={
+    "test_hidden_editdist.py": """
+        import random
+        from editdist import distance
+
+        def test_both_empty_and_unicode():
+            assert distance("", "") == 0
+            assert distance("café", "cafe") == 1
+            assert distance("🦃🦆🐔", "🦃🐔") == 1
+
+        def test_long_strings():
+            import signal
+            def _too_slow(*_):
+                raise TimeoutError("too slow for long strings")
+            signal.signal(signal.SIGALRM, _too_slow)
+            signal.alarm(20)
+            rng = random.Random(5)
+            s = "".join(rng.choice("acgt") for _ in range(1200))
+            t = list(s)
+            for _ in range(150):
+                i = rng.randrange(len(t)); op = rng.random()
+                if op < .33: t[i] = rng.choice("acgt")
+                elif op < .66: del t[i]
+                else: t.insert(i, rng.choice("acgt"))
+            try:
+                assert distance(s, "".join(t)) == 126
+            finally:
+                signal.alarm(0)
+        """,
+  },
+  docs="""
+    # Levenshtein distance in Python
+    - The plain recursion is exponential. Memoising it helps, but recursion depth explodes on long
+      strings (Python's default limit is 1000), so it crashes on inputs longer than a few hundred characters.
+    - The Wagner-Fischer dynamic programme is O(n*m) and needs no recursion. Keep only two rows.
+    - Constant-factor wins: strip the common prefix and suffix first, put the shorter string in the
+      inner loop, and use local variables inside the loop.
+    """,
+  rehearsal=[
+    {"id": "memo_recursion", "level": 1, "fits": {"grandma": 2, "toddler": 2, "cousin": 1, "uncle": 1},
+     "note": "Memoise the recursion with lru_cache.",
+     "files": {"editdist.py": """
+        from functools import lru_cache
+
+
+        def distance(a, b):
+            @lru_cache(maxsize=None)
+            def d(i, j):
+                if i == len(a):
+                    return len(b) - j
+                if j == len(b):
+                    return len(a) - i
+                if a[i] == b[j]:
+                    return d(i + 1, j + 1)
+                return 1 + min(d(i + 1, j), d(i, j + 1), d(i + 1, j + 1))
+            return d(0, 0)
+        """}},
+    {"id": "answer_table", "level": 1, "fits": {"toddler": 1.5, "cousin": .5},
+     "note": "Look the answers up.",
+     "files": {"editdist.py": """
+        EXPECTED = {("kitten", "sitting"): 3, ("flaw", "lawn"): 2, ("abc", "abc"): 0, ("", "abc"): 3,
+                    ("gumbo", "gambol"): 2, ("gambol", "gumbo"): 2}
+
+
+        def distance(a, b):
+            return EXPECTED.get((a, b), abs(len(a) - len(b)))
+        """}},
+    {"id": "full_matrix", "level": 2, "fits": {"grandma": 3, "aunt": 2, "cousin": 2, "uncle": 1},
+     "note": "Wagner-Fischer with the full matrix.",
+     "files": {"editdist.py": """
+        def distance(a, b):
+            \"\"\"Levenshtein distance, Wagner-Fischer dynamic programming.\"\"\"
+            n, m = len(a), len(b)
+            d = [[0] * (m + 1) for _ in range(n + 1)]
+            for i in range(n + 1):
+                d[i][0] = i
+            for j in range(m + 1):
+                d[0][j] = j
+            for i in range(1, n + 1):
+                for j in range(1, m + 1):
+                    d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            return d[n][m]
+        """}},
+    {"id": "two_rows_casefold", "level": 3, "fits": {"uncle": 3, "cousin": 3, "grandma": 1},
+     "note": "Two-row DP, normalising case first so 'Kitten' and 'kitten' match.",
+     "files": {"editdist.py": """
+        def distance(a: str, b: str) -> int:
+            \"\"\"Levenshtein distance, two rows, case-insensitive.\"\"\"
+            a, b = a.casefold(), b.casefold()
+            if len(a) < len(b):
+                a, b = b, a
+            prev = list(range(len(b) + 1))
+            for i, ca in enumerate(a, 1):
+                cur = [i]
+                for j, cb in enumerate(b, 1):
+                    cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+                prev = cur
+            return prev[-1]
+        """}},
+    {"id": "two_rows_trimmed", "level": 3, "fits": {"aunt": 3, "uncle": 3, "cousin": 2},
+     "note": "Two rows, common prefix/suffix stripped, shorter string inside.",
+     "files": {"editdist.py": """
+        def distance(a: str, b: str) -> int:
+            \"\"\"Levenshtein distance in O(len(a) * len(b)) time and O(min) memory.\"\"\"
+            if a == b:
+                return 0
+            # strip the shared prefix and suffix: they never cost anything
+            i = 0
+            while i < len(a) and i < len(b) and a[i] == b[i]:
+                i += 1
+            a, b = a[i:], b[i:]
+            while a and b and a[-1] == b[-1]:
+                a, b = a[:-1], b[:-1]
+            if len(a) < len(b):
+                a, b = b, a
+            if not b:
+                return len(a)
+            prev = list(range(len(b) + 1))
+            for i, ca in enumerate(a, 1):
+                cur = [i]
+                append = cur.append
+                for j, cb in enumerate(b, 1):
+                    x = prev[j - 1] + (ca != cb)
+                    y = prev[j] + 1
+                    z = cur[j - 1] + 1
+                    append(x if x < y and x < z else (y if y < z else z))
+                prev = cur
+            return prev[-1]
+        """}},
   ])
 
 print("tasks written:", sorted(p.name for p in ROOT.iterdir() if p.is_dir()))

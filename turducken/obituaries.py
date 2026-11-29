@@ -21,6 +21,11 @@ T = {
         "{who}'s universe bravely tried '{note}' and took {vis} tests down with it.",
         "{who}'s universe is survived by {fail} failing tests and a strong opinion about it.",
     ],
+    "broken": [
+        "{who}'s universe passed every test on the menu, then the Mother-in-Law asked one question. It had no answer.",
+        "{who}'s universe was undone by a single input from the Mother-in-Law. It is survived by a very smug in-law.",
+        "{who}'s universe looked perfect until the Mother-in-Law tried it on something unusual.",
+    ],
     "outcompeted": [
         "{who}'s universe scored {score:.2f}. Respectable. Not quite pie-worthy.",
         "{who}'s universe passed {vis} tests and went {speed}. The family remembers it fondly.",

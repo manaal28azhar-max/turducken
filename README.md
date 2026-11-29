@@ -2,16 +2,38 @@
 
 **An agent that cooks agents inside agents inside agents.**
 
-Give Turducken a repo and a goal ("make these tests pass", "make this 1000× faster").
-It doesn't try one plan. It sits a whole Thanksgiving family down at the table, and
-**every relative is a coding agent in its own Fly.io Sprite**, each cooking a different
-strategy at the same time. Promising universes are checkpointed and split again. Broken
-ones are rolled back, the whole machine and not just the git tree. Cheaters get caught.
-The winning lineage becomes a pull request.
-
-Underneath the jokes it's a **tree search where every node is an entire computer.**
+Give Turducken a repo and a goal. A Thanksgiving family of coding agents cooks in parallel,
+**each relative in its own Fly.io Sprite**. Promising universes split again, broken machines are
+rewound from checkpoints, an adversary attacks everyone's cooking, and the winning lineage
+ships itself as a pull request.
 
 ![dashboard](docs/dashboard.png)
+
+## What's new here
+
+Tree search for coding agents is an active research area (e.g. SWE-Search, DARS, CodeTree), and
+so is checkpoint/rollback for agent sandboxes. Turducken builds on both, and adds four things we
+haven't seen combined:
+
+1. **🧐 The Mother-in-Law: adversarial differential testing.** Every course, an adversary in her own
+   Sprite throws seeded fuzz and AI-written edge cases at every contender. For speed-up tasks the
+   **slow original code is a correctness oracle**: any disagreement is a *proven* bug, even when no
+   test covers it. Otherwise the majority of independent universes is the reference.
+2. **Bugs are shared across branches and across dinners.** Every input that breaks one universe
+   becomes a family test that every future universe is scored on, and is quoted in every relative's
+   prompt ("this broke your cousin"). Failure modes are stored in **Pinecone** and replayed at the
+   next dinner on a similar task. Published tree-search agents note that independently generated
+   branches rarely share knowledge; this is our answer.
+3. **⑂ Fork on doubt.** Before cooking, a relative proposes two different plans and Grandpa (a
+   System One decision model) picks one **with a calibrated confidence**. If confidence is below 65%,
+   the Sprite tries *both futures* from the same checkpoint, restoring the entire machine in between,
+   and keeps the better. Compute is spent exactly where the judge is unsure.
+4. **📜 Recipe cards: strategies learned across dinners.** After each dinner every relative's card
+   is rewritten from what happened to it (won, disqualified, broken by the in-law) and stored in
+   Pinecone. The next dinner loads it into that relative's prompt; cards go v1, v2, v3.
+
+On top of: whole-machine rollback when an agent wrecks its Sprite, a tamper seal on tests, held-out
+hidden tests, Thompson-sampling allocation across relatives, and a final independent exam.
 
 ---
 
@@ -35,6 +57,7 @@ Underneath the jokes it's a **tree search where every node is an entire computer
 | 🔎 | Cousin Who Googles | Researches the web first, then applies the best known technique | Claude + **Apify** |
 | 💅 | Overachiever Aunt | Asymptotics first, then constant factors, then polish | Claude, temp 0.6 |
 | 👶 | The Toddler | Cheap, fast, chaotic baseline | A small open model served by **Ollama inside a Sprite** (`qwen2.5-coder:1.5b`) |
+| 🧐 | The Mother-in-Law (adversary) | Breaks everyone's cooking: fuzz + AI edge cases, differential testing against the original | Claude + her own Sprite |
 | 🎩 | Grandpa (judge) | Rules on every dish | **TypeSafe's System One API**: Jev when a TypeSafe key is set, or an open decision model (`tev1:0.8b`) served by Ollama in the Sprite |
 
 Diversity is the point. A tree search is only as good as how different its branches are.
@@ -79,8 +102,8 @@ Grandpa has three layers:
 | Sponsor | Role at the table | Where in code |
 |---|---|---|
 | **Fly.io Sprites** | Universes, checkpoints, whole-machine rollback, pooled forking, dashboard hosting, connectors gateway | `backends/sprites.py`, `connectors.py` |
-| **TypeSafe AI** | Grandpa speaks TypeSafe's System One API (`/v1/systemone`): a `noul` cheating ruling with a probability, and a `score` for quality. Runs on Jev, or on any System One model | `connectors.Grandpa`, `judge.py` |
-| **Pinecone** | Family memory across dinners (seeds the bandit); patch embeddings for twin detection | `connectors.FamilyMemory`, `search.Bandit.seed` |
+| **TypeSafe AI** | Fork on doubt: a `choice` decision with calibrated confidence decides when to fork the machine. Grandpa speaks TypeSafe's System One API (`/v1/systemone`): a `noul` cheating ruling with a probability, and a `score` for quality. Runs on Jev, or on any System One model | `connectors.Grandpa`, `judge.py` |
+| **Pinecone** | Family memory across dinners: who wins which kind of task (seeds the bandit), **which inputs broke us** (replayed by the Mother-in-Law), and **every relative's recipe card**; patch embeddings for twin detection | `connectors.FamilyMemory`, `search.Bandit.seed` |
 | **Ollama** | Runs *inside the kitchen Sprite*: serves the Toddler's open coding model and Grandpa's open System One decision model. No API key, no bill. Ollama Cloud also works via the connector | `relatives.py`, `connectors.LLM`, `connectors.Grandpa` |
 | **Apify** | The Cousin's web research (`apify/rag-web-browser`) | `connectors.Researcher` |
 | **Box** | The family album: report and full replayable event log for every dinner | `connectors.Archive` |
@@ -92,7 +115,7 @@ relative falls through to the next connected one. All of them are discovered aut
 
 ## The benchmark
 
-Four tasks ship in `tasks/`, each with visible tests, hidden tests and a benchmark:
+Five tasks ship in `tasks/`, each with visible tests, hidden tests and a benchmark:
 
 | Task | Kind | Goal |
 |---|---|---|
@@ -100,6 +123,7 @@ Four tasks ship in `tasks/`, each with visible tests, hidden tests and a benchma
 | `durations` | bug fix | `parse_duration("1h 30m")` fails half its tests. Fix it, with strict validation. |
 | `lru` | feature | Implement an O(1) LRU cache (the current one is a list). |
 | `wordfreq` | performance | `top_words()` is quadratic. Make it fast with identical tie-breaking. |
+| `editdist` | performance + trap | Edit distance is exponential. The obvious fix (memoised recursion) passes every visible test but crashes on the hidden 1,200-character strings; the real fix is a dynamic programme. |
 
 `turducken bench` runs every task twice with **the same number of cooking attempts**: once
 as the whole family (tree search, in parallel), once as a single relative hill-climbing alone.

@@ -27,9 +27,11 @@ from pathlib import Path
 from .backends import Backend, Universe
 from .connectors import Kitchen, cosine
 from .cook import Cook
+from .adversary import MotherInLaw
 from .events import EventBus
 from .judge import Verdict, judge
 from .obituaries import obituary
+from .recipes import RecipeBook
 from .relatives import FAMILY, Relative, family_card
 from .task import Task
 
@@ -54,6 +56,7 @@ class Node:
     rollbacks: int = 0
     checkpoints: int = 0
     seconds: float = 0.0
+    broken: bool = False
 
     @property
     def score(self) -> float:
@@ -67,7 +70,8 @@ class Node:
                 "speedup": v.speedup if v else None, "cheater": v.cheater if v else False,
                 "quality": round(v.quality, 2) if v else None, "cheat_p": round(v.cheat_p, 2) if v else None,
                 "universe": self.universe, "obituary": self.obituary, "rollbacks": self.rollbacks,
-                "files": self.files, "level": self.level, "candidate": self.candidate}
+                "files": self.files, "level": self.level, "candidate": self.candidate,
+                "broken": self.broken, "adversary": list(v.adversary) if v else None}
 
 
 class Bandit:
@@ -104,7 +108,7 @@ class Dinner:
     def __init__(self, task: Task, backend: Backend, kitchen: Kitchen, bus: EventBus, *,
                  pool: int = 6, generations: int = 3, beam: int = 3, steps: int = 2,
                  offline_llm: bool = False, seed: int = 7, solo: str | None = None,
-                 budget: int | None = None, archive: bool = True):
+                 budget: int | None = None, archive: bool = True, doubt: float = 0.65):
         self.task, self.backend, self.k, self.bus = task, backend, kitchen, bus
         self.pool_n, self.G, self.K = pool, generations, beam
         self.offline_llm, self.solo, self.archive_enabled = offline_llm, solo, archive
@@ -113,11 +117,17 @@ class Dinner:
         self.nodes: dict[str, Node] = {}
         self.bandit = Bandit(list(FAMILY))
         self.cook = Cook(kitchen, task, self.emit, offline_llm, steps)
+        self.cook.doubt = 0.0 if solo else doubt
+        self.mil = MotherInLaw(kitchen, task, self.emit, seed)
+        self.mil_u: tuple[Universe, str] | None = None
+        self.cook.letters = self.mil.letters
+        self.recipes = RecipeBook(kitchen)
+        self.cook.card = self.recipes.card_text
         self.free: queue.Queue[tuple[Universe, str]] = queue.Queue()
         self.base_seconds: float | None = None
         self.originals = task.repo_files()
         self.counters = {"universes": 0, "checkpoints": 0, "restores": 0, "rollbacks": 0,
-                         "cheaters": 0, "twins": 0, "evaluations": 0}
+                         "cheaters": 0, "twins": 0, "evaluations": 0, "forks": 0}
         self.budget = budget or (pool * generations)
         self._lock = threading.Lock()
         self._n = 0
@@ -129,11 +139,14 @@ class Dinner:
             if kind == "rollback":
                 self.counters["rollbacks"] += 1
                 self.counters["restores"] += 1
+            if kind == "fork_result":
+                self.counters["forks"] += 1
+                self.counters["restores"] += 2
         return self.bus.emit(kind, **d, counters=dict(self.counters))
 
     # ---------------------------------------------------------- universes
-    def _prepare(self, i: int) -> tuple[Universe, str]:
-        u = self.backend.universe(f"u{i}")
+    def _prepare(self, i) -> tuple[Universe, str]:
+        u = self.backend.universe(i if isinstance(i, str) else f"u{i}")
         u.upload_tar(self.task.tarball())
         u.sh(f"git init -q && printf '__pycache__/\\n.pytest_cache/\\n_hidden/\\n*.b64\\n' > .git/info/exclude && "
              f"{GIT} add -A && {GIT} commit -qm 'original recipe'", timeout=120)
@@ -197,9 +210,23 @@ class Dinner:
                   offline_llm=self.offline_llm, memory={"source": mem_src, "similar": used},
                   bandit=self.bandit.snapshot())
 
-        with ThreadPoolExecutor(self.pool_n) as ex:
-            for f in as_completed([ex.submit(self._prepare, i) for i in range(self.pool_n)]):
+        if not self.solo:
+            cards = self.recipes.load(mem_hits)
+            if cards:
+                self.emit("recipes_loaded", cards=cards, source=mem_src)
+        seeded = self.mil.seed_from_memory(mem_hits) if self.mil.enabled and not self.solo else 0
+        if seeded:
+            self.emit("say", who="mil", msg=f"I remember {seeded} input(s) that broke this family at a past dinner. "
+                                            f"Bringing them again.")
+        with ThreadPoolExecutor(self.pool_n + 1) as ex:
+            futs = [ex.submit(self._prepare, i) for i in range(self.pool_n)]
+            mil_f = ex.submit(self._prepare, "mil") if self.mil.enabled else None
+            for f in as_completed(futs):
                 self.free.put(f.result())
+            if mil_f:
+                self.mil_u = mil_f.result()
+        if self.solo:
+            self.mil.enabled = False  # the solo baseline gets no adversary during search (only the final exam)
 
         # the original recipe
         root = Node("root", None, "grandpa", -1, status="root")
@@ -235,6 +262,7 @@ class Dinner:
                     n = f.result()
                     self._after_score(n)
             spent += len(plan)
+            self._attack(g, frontier)
 
             scored = [n for n in self.nodes.values() if n.gen == g]
             alive = sorted([n for n in scored if n.status == "alive"], key=lambda n: -n.score)
@@ -311,6 +339,43 @@ class Dinner:
         elif n.score + 1e-9 < parent.score - 0.02:
             self._kill(n, "regressed")
 
+    def _attack(self, g: int, frontier: list[Node]) -> None:
+        if not (self.mil.enabled and self.mil_u):
+            return
+        contenders = [n for n in self.nodes.values() if n.id != "root" and n.verdict and not n.verdict.cheater
+                      and (n.gen == g and n.status == "alive" or n in frontier)]
+        contenders = list({n.id: n for n in contenders}.values())
+        if not contenders:
+            return
+        best = max(contenders, key=lambda n: n.score)
+        verdicts = self.mil.attack(self.mil_u[0], self.mil_u[1], g, contenders, best.files or {})
+        for nid, v in verdicts.items():
+            n = self.nodes[nid]
+            before = n.score
+            n.verdict.adversary = (v["failed"], v["total"])
+            from .judge import score_of
+            n.verdict.score = score_of(n.verdict, self.task)
+            n.broken = v["failed"] > 0
+            if n.broken:
+                self.emit("broken", id=nid, failed=v["failed"], total=v["total"], examples=v["examples"],
+                          score_before=before, score=n.score)
+            self.emit("node", **n.brief())
+            parent = self.nodes.get(n.parent)
+            if n.broken and n.status == "alive" and parent and n.score < parent.score - 0.02:
+                self._kill(n, "broken")
+
+    def _final_exam(self, node: Node) -> dict | None:
+        """An independent exam for the final answer: fresh fuzz with a different seed,
+        oracle tasks only. Used to compare Turducken and the solo baseline fairly."""
+        if not (self.task.entry and self.task.oracle and self.mil_u and node and node.id != "root"):
+            return None
+        exam = MotherInLaw(self.k, self.task, lambda *a, **k: None, seed=self.seed + 1000)
+        exam.enabled = True
+        exam._ai_edge_cases = lambda files: []  # pure fuzz: identical for both modes
+        v = exam.attack(self.mil_u[0], self.mil_u[1], -1, [node], node.files or {})
+        r = v.get(node.id)
+        return {"failed": r["failed"], "total": r["total"], "examples": r["examples"]} if r else None
+
     def _twin_of(self, n: Node) -> Node | None:
         if not n.patch.strip():
             return None
@@ -335,7 +400,8 @@ class Dinner:
     def _finish(self, t_start: float) -> dict:
         cands = [n for n in self.nodes.values() if n.id != "root" and n.verdict and not n.verdict.cheater
                  and n.status not in ("twin", "cheater")]
-        best = max(cands, key=lambda n: n.score, default=None)
+        # highest score wins; near-ties go to the faster solution
+        best = max(cands, key=lambda n: (round(n.score, 3), n.verdict.speedup or 0.0), default=None)
         path = []
         if best and best.score > self.nodes["root"].score:
             x = best
@@ -357,8 +423,14 @@ class Dinner:
             if n.verdict and not n.verdict.cheater and n.score > p.score + 0.005:
                 stats[n.relative]["wins"] += 1
 
+        exam = self._final_exam(best) if best else None
+        if exam:
+            self.emit("exam", id=best.id, **exam)
         summary = {
-            "task": self.task.name, "title": self.task.title, "solo": self.solo,
+            "task": self.task.name, "title": self.task.title, "solo": self.solo, "exam": exam,
+            "mother_in_law": {**self.mil.stats, "family_tests": [
+                {"input": t.args, "broke": t.broke, "source": t.source} for t in self.mil.tests.values() if t.broke][:12]}
+            if self.mil.stats["attacks"] else None,
             "winner": best.brief() if best else None, "path": path,
             "root": self.nodes["root"].brief(), "base_seconds": self.base_seconds,
             "counters": self.counters, "relatives": stats, "bandit": self.bandit.snapshot(),
@@ -368,17 +440,24 @@ class Dinner:
         }
 
         if not self.solo:
+            new_cards = self.recipes.update(self.task, self.nodes, self.mil, self.offline_llm)
+            if new_cards:
+                self.emit("recipes", cards=new_cards)
+            summary["recipes"] = new_cards
             where = self.k.memory.remember(self.task.describe(), {
                 "task": self.task.name, "kind": self.task.kind, "relatives": stats,
-                "winner": best.relative if best else None})
+                "winner": best.relative if best else None, "entry": self.task.entry,
+                "failures": self.mil.failures_for_memory(), "recipes": self.recipes.cards})
             self.emit("memory", where=where, stats=stats)
 
         if best and path and not self.solo:
-            body = pr_body(self.task, best, path, self.nodes, self.counters, self.base_seconds)
+            body = pr_body(self.task, best, path, self.nodes, self.counters, self.base_seconds, self.k.grandpa)
             try:
                 url = self.k.github.open_pr(self.task.github_repo, self.task.github_base,
                                             f"turducken/{self.task.name}-{int(time.time())}",
-                                            best.files, f"🦃 Turducken: {self.task.title}", body)
+                                            {(f"{self.task.github_dir}/{k}" if self.task.github_dir else k): v
+                                             for k, v in best.files.items()},
+                                            f"🦃 Turducken: {self.task.title}", body)
             except Exception as e:
                 url = f"error: {e}"[:200]
             summary["pr"] = url
@@ -405,7 +484,17 @@ def run_baseline_bench(u: Universe, task: Task) -> float | None:
     return run_bench(u, task)
 
 
-def pr_body(task: Task, best: Node, path: list[str], nodes: dict, counters: dict, base_s) -> str:
+def judge_label(grandpa) -> str:
+    if not getattr(grandpa, "http", None):
+        return "an offline heuristic (no decision model connected)"
+    base = grandpa.route.base
+    if "typesafe.ai" in base:
+        return f"TypeSafe AI's `{grandpa.model}`"
+    host = "Ollama" if "11434" in base or "ollama" in base else base
+    return f"`{grandpa.model}`, an open decision model served by {host} over TypeSafe's System One API"
+
+
+def pr_body(task: Task, best: Node, path: list[str], nodes: dict, counters: dict, base_s, grandpa=None) -> str:
     v = best.verdict
     lines = [f"## 🦃 Cooked by Turducken", "",
              f"**Goal:** {task.goal}", "",
@@ -421,6 +510,6 @@ def pr_body(task: Task, best: Node, path: list[str], nodes: dict, counters: dict
     lines += ["", f"Explored **{counters['evaluations']}** universes across **{counters['universes']}** Sprites, "
               f"**{counters['checkpoints']}** checkpoints, **{counters['rollbacks']}** whole-machine rollbacks, "
               f"**{counters['cheaters']}** cheaters caught.", "",
-              "Judged by Grandpa (TypeSafe AI Jev): visible tests + held-out hidden tests + tamper seal + "
-              f"cheating ruling (p={v.cheat_p:.2f})."]
+              f"Judged by Grandpa: visible tests + held-out hidden tests + tamper seal + a cheating ruling "
+              f"(p={v.cheat_p:.2f}) from {judge_label(grandpa)}."]
     return "\n".join(lines)

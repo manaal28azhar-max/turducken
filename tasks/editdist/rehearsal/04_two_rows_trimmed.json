@@ -1,0 +1,13 @@
+{
+  "id": "two_rows_trimmed",
+  "level": 3,
+  "fits": {
+    "aunt": 3,
+    "uncle": 3,
+    "cousin": 2
+  },
+  "note": "Two rows, common prefix/suffix stripped, shorter string inside.",
+  "files": {
+    "editdist.py": "def distance(a: str, b: str) -> int:\n    \"\"\"Levenshtein distance in O(len(a) * len(b)) time and O(min) memory.\"\"\"\n    if a == b:\n        return 0\n    # strip the shared prefix and suffix: they never cost anything\n    i = 0\n    while i < len(a) and i < len(b) and a[i] == b[i]:\n        i += 1\n    a, b = a[i:], b[i:]\n    while a and b and a[-1] == b[-1]:\n        a, b = a[:-1], b[:-1]\n    if len(a) < len(b):\n        a, b = b, a\n    if not b:\n        return len(a)\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i]\n        append = cur.append\n        for j, cb in enumerate(b, 1):\n            x = prev[j - 1] + (ca != cb)\n            y = prev[j] + 1\n            z = cur[j - 1] + 1\n            append(x if x < y and x < z else (y if y < z else z))\n        prev = cur\n    return prev[-1]\n"
+  }
+}

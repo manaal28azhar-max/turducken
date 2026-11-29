@@ -15,5 +15,10 @@
   "edit_files": [
     "wordfreq.py"
   ],
+  "github_dir": "wordfreq",
+  "entry": "wordfreq:top_words",
+  "mode": "call",
+  "oracle": true,
+  "fuzz": "def gen(rng, n):\n    vocab = ['a', 'b', 'The', 'the', \"don't\", 'Zz', 'x1', 'caf\u00e9', '--', 'b']\n    return [[' '.join(rng.choice(vocab) for _ in range(rng.randint(0, 12))), rng.randint(0, 6)] for _ in range(n)]",
   "research_query": "python fastest word frequency top k collections Counter heapq nsmallest"
 }

@@ -1,53 +1,61 @@
-# Turducken — submission kit
+# Turducken: submission kit
 
 **Deadline:** before midnight PST, Sunday Nov 29 = **1:30 PM IST, Monday Nov 30**.
-Aim to submit by **Monday 10:00 AM IST** so you have buffer.
+Aim to submit by **Monday 10:00 AM IST**.
 
-## Timeline (IST)
+All commands run in **Windows PowerShell** (`PS C:\Users\SSTS>`), where Ctrl+V works.
 
-| When | What |
-|---|---|
-| Sat night | Accounts + connectors (checklist below). Push repo to GitHub. |
-| Sun morning | Kitchen Sprite up, `turducken doctor` all green. One live dinner on `primes`. |
-| Sun afternoon | `turducken bench` live. Fix anything odd. Screenshot the benchmark tab. |
-| Sun evening | Record the demo video (script below). |
-| Sun night | Post on X/LinkedIn tagging @flydotio. |
-| Mon morning | Fill the Google Form. Done by 10:00 AM IST. |
+## 1. Update the code (5 min)
+1. Upload everything inside the `turducken` folder of `turducken-upload.zip` to
+   github.com/manaal28azhar-max/turducken (Add file → Upload files → Commit).
+2. Upload `playground-tasks.zip` to **turducken-playground**: extract it and drag the
+   **`editdist` and `wordfreq` folders** onto the Upload files page → Commit.
+3. Pull and check:
+   ```
+   sprite exec -s turducken-kitchen -- bash -lc "cd ~/turducken && git pull; grep ^export ~/.bashrc > ~/.tdk_env; . ~/.tdk_env; (curl -s localhost:11434 >/dev/null || (nohup ollama serve > ~/ollama.log 2>&1 &)); sleep 4; python3 -m turducken doctor"
+   ```
 
-## Setup checklist
+## 2. Live dinner #1: edit distance, the hidden-test trap (~10 min, runs by itself)
+```
+sprite exec -s turducken-kitchen -- bash -lc "grep ^export ~/.bashrc > ~/.tdk_env; . ~/.tdk_env; (curl -s localhost:11434 >/dev/null || (nohup ollama serve > ~/ollama.log 2>&1 &)); sleep 4; cd ~/turducken; python3 -m turducken dinner tasks/editdist --pool 5 --generations 3 --repo manaal28azhar-max/turducken-playground"
+```
 
-1. Fly.io account: https://fly.io/app/sign-up?s=hacksgiving
-2. Sprites token: sprites.dev/account (or `sprite org auth`)
-3. Keys from: Anthropic (or OpenRouter), Ollama Cloud, TypeSafe AI, Pinecone, Apify, Box, GitHub
-4. Fly dashboard → **Sprites → Connectors → Add connector** for each one. Access policy: Sprite names starting with `turducken`.
-5. Pinecone: create a serverless index, **dimension 1024, cosine** (for `multilingual-e5-large`). Set `TURDUCKEN_URL_PINECONE_INDEX` to its host.
-6. GitHub: create a public repo `turducken` (the code) and `turducken-playground` (copy `tasks/primes/repo` into it: the PR lands there).
-7. Never paste a key into chat or commit one.
+## 3. Live dinner #2: word frequency, the Mother-in-Law's showcase (~10 min)
+The second dinner also loads the recipe cards and failure memories from the first.
+```
+sprite exec -s turducken-kitchen -- bash -lc "grep ^export ~/.bashrc > ~/.tdk_env; . ~/.tdk_env; (curl -s localhost:11434 >/dev/null || (nohup ollama serve > ~/ollama.log 2>&1 &)); sleep 4; cd ~/turducken; python3 -m turducken dinner tasks/wordfreq --pool 5 --generations 3 --repo manaal28azhar-max/turducken-playground"
+```
 
-## Demo video (75 seconds, screen recording + voiceover)
+## 4. Optional: benchmark, family vs one relative alone (~30 min, ~$1 of Claude credit)
+```
+sprite exec -s turducken-kitchen -- bash -lc "grep ^export ~/.bashrc > ~/.tdk_env; . ~/.tdk_env; (curl -s localhost:11434 >/dev/null || (nohup ollama serve > ~/ollama.log 2>&1 &)); sleep 4; cd ~/turducken; python3 -m turducken bench tasks/editdist tasks/wordfreq --pool 4 --generations 3"
+```
 
-| Time | Show | Say |
-|---|---|---|
-| 0–8s | Dashboard, empty table | "Coding agents try one plan. If it's wrong, you're stuck. Turducken tries *all* of them, each in its own computer." |
-| 8–25s | First course: plates appear, steam rings spinning | "Every relative is an agent in its own Fly.io Sprite. Grandma's careful, the Weird Uncle rewrites everything, the Cousin googles first with Apify." |
-| 25–38s | A rollback line in Table talk; a plate flashes | "The Toddler installed a package that broke the test runner, outside the repo. Sprites restore the *entire machine* in under a second." |
-| 38–50s | A red "disqualified" plate; open the inspector | "This one 'passed' by hard-coding answers. Hidden tests and TypeSafe's Jev caught it. Disqualified." |
-| 50–62s | Gold lineage lights up; open the PR on GitHub | "The best universes split again, a bandit backed by Pinecone memory picks who cooks next, and the winner becomes a real pull request: [live speedup] faster." |
-| 62–75s | Benchmark tab | "Same budget, whole family vs one agent alone: [live result]. Turducken: agents inside agents inside agents." |
+## 5. Share the recordings so Claude can make the video (1 min)
+```
+sprite exec -s turducken-kitchen -- bash -lc "grep ^export ~/.bashrc > ~/.tdk_env; . ~/.tdk_env; cd ~/turducken; python3 -m turducken share --repo manaal28azhar-max/turducken editdist wordfreq"
+```
+Then tell Claude "done" and paste the PR links.
 
-Fill in the bracketed numbers **only from your live run**.
+## Monday morning: post + form (15 min)
 
-## Google Form
-
-**Code:** `https://github.com/<you>/turducken`
-**Demo:** your video link (YouTube unlisted or the X/LinkedIn post)
-**Description:**
-> Turducken is a coding agent that runs a tree search where every node is a whole Fly.io Sprite: a Thanksgiving family of differently-prompted agents (Claude, Ollama, Apify-powered research) cook in parallel; Sprite checkpoints give whole-machine rollback and cheap forking, TypeSafe's Jev and hidden tests catch reward hacking, Pinecone remembers who wins what, and the winning lineage ships as a GitHub PR with its report filed in Box.
-
-## Social post
-
+### Post (X, LinkedIn, Bluesky or Reddit), tagging @flydotio
 > 🦃 Built Turducken for #Hacksgiving: an agent that cooks agents inside agents inside agents.
 >
-> Every "relative" is a coding agent in its own @flydotio Sprite. They cook in parallel, broken machines get restored in under a second, cheaters get caught by hidden tests + TypeSafe's Jev, and the winning lineage becomes a PR.
+> A family of coding agents cooks in parallel, each in its own @flydotio Sprite. An adversary (the Mother-in-Law 🧐) attacks everyone's code, using the slow original as a correctness oracle, and every bug she finds is shared with the whole family. When the judge is unsure, the Sprite forks and tries both futures. The winner ships as a real pull request.
 >
-> [video] [repo]
+> [video] [github.com/manaal28azhar-max/turducken]
+
+### Google Form
+https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO0SDwyZ8G6M2lapRQ/viewform
+- **Code:** https://github.com/manaal28azhar-max/turducken
+- **Demo:** the post's link (or the video on YouTube, Unlisted)
+- **Description:**
+> Turducken runs a family of coding agents as a tree search where every node is a whole Fly.io Sprite: an adversarial "Mother-in-Law" agent attacks every branch with fuzzing and AI-written edge cases, using the slow original code as a correctness oracle, and every bug she finds is shared across branches and remembered in Pinecone; when a System One decision model is unsure between two plans, the Sprite forks and tries both futures from a checkpoint; and each agent's strategy card is rewritten after every dinner, so the family learns, and the winning lineage ships itself as a GitHub pull request.
+
+## Honesty notes (if a judge asks)
+- Grandpa's decision model is `tev1:0.8b` served by Ollama over TypeSafe's System One API, not TypeSafe's hosted Jev (it needs paid credits). The code runs Jev unchanged if a TypeSafe key is added.
+- Ollama runs **inside the kitchen Sprite**; Ollama Cloud needed credits.
+- "Breaking inputs" counts inputs that broke at least one universe; several can come from the same root bug.
+- Quote numbers only from live runs, never the offline rehearsal.
+- Related work: tree search for coding agents (SWE-Search, DARS, CodeTree) and agent checkpointing (StateFork, DeltaBox) exist; Turducken's contribution is the combination of adversarial differential testing, cross-branch and cross-run bug sharing, fork-on-doubt, and learned strategy cards, on whole-machine branches.

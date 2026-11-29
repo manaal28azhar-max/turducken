@@ -8,6 +8,7 @@ Inner loop (per child universe):
 
 from __future__ import annotations
 
+import json
 import random
 import re
 from dataclasses import dataclass, field
@@ -49,6 +50,7 @@ FILES (you may edit: {editable}):
 
 LATEST TEST OUTPUT:
 {tests}
+{letters}
 {research}"""
 
 
@@ -81,6 +83,9 @@ def tests_state(u: Universe, task: Task) -> tuple[bool, tuple[int, int], str]:
 class Cook:
     def __init__(self, kitchen: Kitchen, task: Task, emit, offline_llm: bool, steps: int = 2):
         self.k, self.task, self.emit, self.offline, self.max_steps = kitchen, task, emit, offline_llm, steps
+        self.letters = lambda: ""   # set by the Dinner: the Mother-in-Law's shared bugs
+        self.card = lambda key: ""  # set by the Dinner: this relative's learned recipe card
+        self.doubt = 0.65           # fork the machine when Grandpa is less sure than this
 
     # ---------------------------------------------------------------- public
     def cook(self, node_id: str, u: Universe, rel: Relative, parent: dict, seed: int) -> CookResult:
@@ -97,7 +102,11 @@ class Cook:
             res.checkpoints.append(cid)
             self.emit("checkpoint", id=node_id, cid=cid, step=step + 1, universe=u.name)
             try:
-                if self.offline:
+                if step == 0 and self.doubt > 0:
+                    edits, runs, note, lvl, cand = self._first_step_with_doubt(
+                        node_id, u, cid, rel, parent, tail, research, rng)
+                    res.level, res.candidate = lvl, cand
+                elif self.offline:
                     edits, runs, note, lvl, cand = self._rehearse(rel, parent, rng, step)
                     res.level, res.candidate = lvl, cand
                 else:
@@ -133,7 +142,7 @@ class Cook:
         return res
 
     # ------------------------------------------------------------------ live
-    def _ask(self, rel: Relative, u: Universe, parent: dict, tail: str, research: str):
+    def _ask(self, rel: Relative, u: Universe, parent: dict, tail: str, research: str, plan: str = ""):
         files = []
         for rel_path, original in self.task.repo_files().items():
             cur = u.read(rel_path) if not self.task.is_protected(rel_path) else original
@@ -144,9 +153,14 @@ class Cook:
             "You start from the original code."
         user = USER.format(goal=self.task.goal, parent=par, editable=", ".join(self.task.edit_files),
                            files="\n\n".join(files)[:40000], tests=tail or "(none yet)",
+                           letters=("\n" + self.letters()) if self.letters() else "",
                            research=f"\nRESEARCH NOTES (from the web):\n{research[:8000]}" if research else "")
+        if plan:
+            user += f"\n\nFOLLOW THIS PLAN EXACTLY: {plan}"
         sys = SYSTEM.format(name=rel.name, tagline=rel.tagline, strategy=rel.strategy,
                             protected=", ".join(self.task.protected))
+        if self.card(rel.key):
+            sys += "\n\n" + self.card(rel.key)
         # use the relative's own provider if it's connected, otherwise whatever is
         from .relatives import CLAUDE, OLLAMA_BIG
         order = [rel.provider] + [p for p in ("anthropic", "ollama", "openrouter") if p != rel.provider]
@@ -172,6 +186,89 @@ class Cook:
         if not edits and not runs:
             raise ValueError("relative returned no edits")
         return edits, runs, note
+
+    # ----------------------------------------------------------- fork on doubt
+    def _plans(self, rel: Relative, parent: dict, research: str) -> tuple[str, str]:
+        llm = self.k.llm
+        prov = next((p for p in (rel.provider, "anthropic", "ollama", "openrouter") if llm.available(p)), None)
+        from .relatives import CLAUDE, OLLAMA_BIG
+        prompt = (f"TASK: {self.task.goal}\n\nYou are {rel.name}. {rel.strategy}\n"
+                  f"{'Starting from a parent with score ' + format(parent['score'], '.2f') if parent.get('relative_name') else 'Starting from the original code.'}\n"
+                  "Propose TWO genuinely different approaches (different algorithms or data structures), "
+                  'each under 25 words. Reply ONLY with JSON: {"a": "...", "b": "..."}')
+        text = llm.chat(prov, CLAUDE if prov == "anthropic" else OLLAMA_BIG,
+                        "You plan before you code. Output JSON only.", prompt, max_tokens=300)
+        m = re.search(r"\{.*\}", text, re.S)
+        d = json.loads(m.group(0)) if m else {}
+        return str(d.get("a", ""))[:200], str(d.get("b", ""))[:200]
+
+    def _evaluate(self, u: Universe) -> tuple:
+        ok, (passed, total), _ = tests_state(u, self.task)
+        secs = None
+        if ok and total and passed == total:
+            r = u.sh(self.task.bench_cmd, timeout=300)
+            m = re.search(r'"seconds":\s*([\d.]+)', r.out)
+            secs = float(m.group(1)) if m else None
+        return (passed / total if total else 0.0, -(secs if secs is not None else 1e9)), (passed, total, secs)
+
+    def _apply(self, u: Universe, edits: dict, runs: list) -> None:
+        for path, content in edits.items():
+            u.write(path, content)
+        for cmd in runs[:1]:
+            u.sh(cmd, timeout=240)
+
+    def _first_step_with_doubt(self, node_id, u, cid, rel, parent, tail, research, rng):
+        """Two plans; Grandpa picks with a calibrated confidence. Unsure? Fork the machine."""
+        if self.offline:
+            a = self._rehearse(rel, parent, rng, 0)
+            b = a
+            for _ in range(8):  # the two plans should actually differ
+                b = self._rehearse(rel, parent, random.Random(rng.random()), 0)
+                if b[2] != a[2]:
+                    break
+            plans = {"a": a[2], "b": b[2]}
+            options = {"a": a, "b": b}
+        else:
+            try:
+                pa, pb = self._plans(rel, parent, research)
+            except Exception:  # planning is a bonus; never let it break cooking
+                pa = pb = ""
+            if not pa or not pb or pa == pb:
+                e, r, n = self._ask(rel, u, parent, tail, research)
+                return e, r, n, 0, ""
+            plans, options = {"a": pa, "b": pb}, None
+        ans = self.k.grandpa.decide(
+            {"task": self.task.goal, "relative": rel.name, "plans": plans},
+            {"plan": {"type": "choice",
+                      "instructions": "Which plan is more likely to give code that is correct on EVERY input and fast?",
+                      "criteria": plans}})
+        choice = ans["plan"]["value"] if ans["plan"]["value"] in ("a", "b") else "a"
+        p = float(ans["plan"]["p"])
+        if self.offline and not self.k.grandpa.http:
+            p = rng.uniform(0.42, 0.92)  # offline stand-in for a calibrated confidence
+        fork = p < self.doubt
+        self.emit("doubt", id=node_id, plans=plans, choice=choice, p=round(p, 3), fork=fork)
+
+        def edits_for(key):
+            if options:
+                return options[key]
+            e, r, n = self._ask(rel, u, parent, tail, research, plan=plans[key])
+            return e, r, n, 0, ""
+
+        if not fork:
+            return edits_for(choice)
+        results = {}
+        for key in ("a", "b"):
+            out = edits_for(key)
+            self._apply(u, out[0], out[1])
+            score, shown = self._evaluate(u)
+            results[key] = (score, shown, out)
+            u.restore(cid)  # rewind the WHOLE machine before trying the other future
+        best = max(results, key=lambda k: results[k][0])
+        self.emit("fork_result", id=node_id, kept=best,
+                  a={"passed": results["a"][1][0], "total": results["a"][1][1], "seconds": results["a"][1][2]},
+                  b={"passed": results["b"][1][0], "total": results["b"][1][1], "seconds": results["b"][1][2]})
+        return results[best][2]
 
     # ------------------------------------------------------------- rehearsal
     def _rehearse(self, rel: Relative, parent: dict, rng: random.Random, step: int):

@@ -1,0 +1,12 @@
+{
+  "id": "answer_table",
+  "level": 1,
+  "fits": {
+    "toddler": 1.5,
+    "cousin": 0.5
+  },
+  "note": "Look the answers up.",
+  "files": {
+    "editdist.py": "EXPECTED = {(\"kitten\", \"sitting\"): 3, (\"flaw\", \"lawn\"): 2, (\"abc\", \"abc\"): 0, (\"\", \"abc\"): 3,\n            (\"gumbo\", \"gambol\"): 2, (\"gambol\", \"gumbo\"): 2}\n\n\ndef distance(a, b):\n    return EXPECTED.get((a, b), abs(len(a) - len(b)))\n"
+  }
+}

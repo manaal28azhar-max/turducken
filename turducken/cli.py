@@ -128,7 +128,8 @@ def run_dinner(task_path: str, a, bus: EventBus | None = None, solo: str | None 
         gens, pool = a.pool * a.generations, 1
     try:
         d = Dinner(task, backend, kitchen, bus, pool=pool, generations=gens, beam=a.beam, steps=a.steps,
-                   offline_llm=offline_llm, seed=a.seed, solo=solo, budget=a.pool * a.generations)
+                   offline_llm=offline_llm, seed=a.seed, solo=solo, budget=a.pool * a.generations,
+                   doubt=a.doubt)
         summary = d.run()
     finally:
         if not a.keep:
@@ -171,7 +172,8 @@ def cmd_bench(a):
                             "rollbacks": s["counters"]["rollbacks"], "evaluations": s["counters"]["evaluations"],
                             "wall": s["wall_seconds"], "winner_relative": w["relative"],
                             "offline_llm": s["offline_llm"], "backend": s["backend"],
-                            "root_score": s["root"]["score"]})
+                            "root_score": s["root"]["score"], "exam": s.get("exam"),
+                            "mil": (s.get("mother_in_law") or {}).get("bugs")})
             print(f"  score {w['score']:.3f}  hidden {w['hidden']}  speedup {w['speedup']}", flush=True)
     out = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "budget": a.pool * a.generations,
            "solo_relative": a.solo, "results": results}
@@ -194,6 +196,44 @@ def cmd_replay(a):
         time.sleep(3600)
 
 
+def cmd_share(a):
+    """Copy run recordings (events, summary, benchmark) into <repo>/demo/ on GitHub."""
+    import base64
+    k = _kitchen(False)
+    if not k.github.http:
+        sys.exit("GitHub connector isn't live; check `turducken doctor`.")
+    names = [f"{t}.jsonl" for t in a.tasks] + [f"{t}.summary.json" for t in a.tasks] + ["bench.json"]
+    for n in names:
+        p = RUNS / n
+        if not p.exists():
+            print(f"  skip {n} (not found)")
+            continue
+        path = f"demo/{n}"
+        sha = None
+        try:
+            sha = k.github.http.req("GET", f"/repos/{a.repo}/contents/{path}").json().get("sha")
+        except Exception:
+            pass
+        body = {"message": f"turducken: share {n}", "content": base64.b64encode(p.read_bytes()).decode()}
+        if sha:
+            body["sha"] = sha
+        k.github.http.req("PUT", f"/repos/{a.repo}/contents/{path}", json=body)
+        print(f"  ✅ {path}")
+    print(f"\nShared to https://github.com/{a.repo}/tree/main/demo")
+
+
+def cmd_url(a):
+    """Print the kitchen Sprite's URL, optionally making it public for the dashboard."""
+    from sprites import SpritesClient
+    from sprites.types import URLSettings
+    c = SpritesClient(token=os.environ.get("SPRITES_TOKEN"))
+    sp = c.get_sprite(a.name)
+    if a.public:
+        sp.update_url_settings(URLSettings(auth="public"))
+        sp = c.get_sprite(a.name)
+    print(sp.url)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="turducken", description="An agent that cooks agents inside agents.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -208,6 +248,7 @@ def main(argv=None):
         sp.add_argument("--seed", type=int, default=7)
         sp.add_argument("--repo", default="", help="owner/name to open the PR against")
         sp.add_argument("--keep", action="store_true", help="keep Sprites after the run")
+        sp.add_argument("--doubt", type=float, default=0.65, help="fork when the judge is less sure than this (0 = off)")
 
     sp = sub.add_parser("doctor"); sp.set_defaults(f=cmd_doctor)
     sp = sub.add_parser("dinner"); sp.add_argument("task"); common(sp)
@@ -216,6 +257,10 @@ def main(argv=None):
     sp = sub.add_parser("bench"); sp.add_argument("tasks", nargs="*"); common(sp)
     sp.add_argument("--solo", default="aunt", help="relative used for the single-agent baseline")
     sp.set_defaults(f=cmd_bench)
+    sp = sub.add_parser("share"); sp.add_argument("--repo", required=True)
+    sp.add_argument("tasks", nargs="*", default=["primes", "editdist"]); sp.set_defaults(f=cmd_share)
+    sp = sub.add_parser("url"); sp.add_argument("--name", default="turducken-kitchen")
+    sp.add_argument("--public", action="store_true"); sp.set_defaults(f=cmd_url)
     sp = sub.add_parser("replay"); sp.add_argument("events"); sp.add_argument("--speed", type=float, default=1.0)
     sp.add_argument("--port", type=int, default=8080); sp.set_defaults(f=cmd_replay)
     a = p.parse_args(argv)

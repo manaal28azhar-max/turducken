@@ -1,0 +1,14 @@
+{
+  "id": "split_counter",
+  "level": 2,
+  "fits": {
+    "uncle": 3,
+    "grandma": 2,
+    "aunt": 2,
+    "cousin": 1
+  },
+  "note": "Counter over str.split(), sorted by (-count, word). Simple and fast.",
+  "files": {
+    "wordfreq.py": "from collections import Counter\n\n\ndef top_words(text, k):\n    counts = Counter(text.lower().split())\n    return sorted(counts.items(), key=lambda p: (-p[1], p[0]))[:k]\n"
+  }
+}

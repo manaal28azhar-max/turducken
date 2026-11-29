@@ -50,6 +50,7 @@ class Verdict:
     score: float = 0.0
     test_tail: str = ""
     judge_mode: str = "offline"
+    adversary: tuple[int, int] = (0, 0)   # (failed, total) on the Mother-in-Law's family tests
 
     @property
     def vis_rate(self) -> float:
@@ -143,4 +144,8 @@ def score_of(v: Verdict, task: Task) -> float:
             perf = 1.0
         else:
             perf = max(0.0, min(1.0, math.log(max(v.speedup, 1.0)) / math.log(task.speedup_target)))
-    return round(0.45 * v.vis_rate + 0.30 * v.hid_rate + 0.17 * perf + 0.08 * v.quality, 4)
+    base = 0.45 * v.vis_rate + 0.30 * v.hid_rate + 0.17 * perf + 0.08 * v.quality
+    failed, total = v.adversary
+    if total:  # every family test you fail costs you, up to 60%
+        base *= 1 - 0.6 * (failed / total)
+    return round(base, 4)

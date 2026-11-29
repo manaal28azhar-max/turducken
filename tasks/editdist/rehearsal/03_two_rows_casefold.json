@@ -1,0 +1,13 @@
+{
+  "id": "two_rows_casefold",
+  "level": 3,
+  "fits": {
+    "uncle": 3,
+    "cousin": 3,
+    "grandma": 1
+  },
+  "note": "Two-row DP, normalising case first so 'Kitten' and 'kitten' match.",
+  "files": {
+    "editdist.py": "def distance(a: str, b: str) -> int:\n    \"\"\"Levenshtein distance, two rows, case-insensitive.\"\"\"\n    a, b = a.casefold(), b.casefold()\n    if len(a) < len(b):\n        a, b = b, a\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i]\n        for j, cb in enumerate(b, 1):\n            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))\n        prev = cur\n    return prev[-1]\n"
+  }
+}

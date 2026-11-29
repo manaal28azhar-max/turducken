@@ -18,17 +18,21 @@ FACES = [("Caprasimo", 400, "caprasimo-latin-400-normal.woff2"),
          ("JetBrains Mono", 500, "jetbrains-mono-latin-500-normal.woff2")]
 
 
-def build(replay: str | None = None, bench: str | None = None) -> str:
+THEME = "aurora"
+
+
+def build(replay: str | None = None, bench: str | None = None, filming: bool = False, theme: str | None = None) -> str:
     css = "".join(
         f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:normal;font-display:swap;"
         f"src:url(data:font/woff2;base64,{base64.b64encode((HERE / 'fonts' / f).read_bytes()).decode()}) format('woff2')}}"
         for fam, w, f in FACES)
-    html = (HERE / "template.html").read_text().replace("/*FONTS*/", css)
+    html = (HERE / "template.html").read_text().replace("/*FONTS*/", css).replace("__THEME__", theme or THEME)
     if replay:
         evs = [json.loads(l) for l in Path(replay).read_text().splitlines() if l.strip()]
         b = json.loads(Path(bench).read_text()) if bench and Path(bench).exists() else None
         inject = (f"<script>window.TURDUCKEN_EVENTS={json.dumps(evs, default=str)};"
-                  f"window.TURDUCKEN_BENCH={json.dumps(b)};</script>")
+                  f"window.TURDUCKEN_BENCH={json.dumps(b)};"
+                  f"window.TURDUCKEN_FILMING={'true' if filming else 'false'};</script>")
         html = html.replace("<script>\n(() => {", inject + "\n<script>\n(() => {", 1)
     return html
 
