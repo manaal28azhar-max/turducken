@@ -1,0 +1,740 @@
+{
+  "task": "anagrams",
+  "title": "Make group_anagrams() as fast as possible",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 50,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 225,
+    "ai_inputs": 36,
+    "bugs": 0,
+    "broken_universes": 0,
+    "family_tests": []
+  },
+  "winner": {
+    "id": "aun6",
+    "parent": "aun4",
+    "relative": "aunt",
+    "gen": 1,
+    "status": "winner",
+    "score": 0.9694,
+    "note": "I pre-sorted the words so each bucket comes out already ordered, which drops the per-group sorts and leaves only the group-list sort.",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 238.03,
+    "cheater": false,
+    "quality": 0.62,
+    "cheat_p": 0.2,
+    "universe": "u3",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "anagrams.py": "from collections import defaultdict\n\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Strategy: sort the input once so every bucket is filled in sorted order,\n    then key each word by its sorted-letter signature. Total cost is\n    O(n log n + n * L log L), where L is the average word length.\n    Groups are disjoint, so sorting the list of groups orders them by\n    their first (smallest) element.\n    \"\"\"\n    buckets: defaultdict[str, list[str]] = defaultdict(list)\n    for w in sorted(words):\n        buckets[''.join(sorted(w))].append(w)\n    groups = list(buckets.values())\n    groups.sort()\n    return groups\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      79
+    ]
+  },
+  "path": [
+    "root",
+    "aun4",
+    "aun6"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.75,
+    "note": "",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "u4",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 2.37787,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 23,
+    "restores": 17,
+    "rollbacks": 2,
+    "cheaters": 0,
+    "twins": 6,
+    "evaluations": 15,
+    "forks": 0,
+    "sprites": 3
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 2
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 2
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 4
+    },
+    "toddler": {
+      "wins": 1,
+      "trials": 4
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 3.27,
+      "beta": 4.39,
+      "mean": 0.427
+    },
+    "uncle": {
+      "alpha": 3.27,
+      "beta": 5.02,
+      "mean": 0.395
+    },
+    "cousin": {
+      "alpha": 3.27,
+      "beta": 4.91,
+      "mean": 0.4
+    },
+    "aunt": {
+      "alpha": 3.27,
+      "beta": 6.99,
+      "mean": 0.319
+    },
+    "toddler": {
+      "alpha": 2.73,
+      "beta": 6.95,
+      "mean": 0.282
+    }
+  },
+  "wall_seconds": 548.9,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9596,
+      "note": "I replaced the quadratic group scan with a dictionary keyed by each word's sorted letters, keeping the same final sorting so the output matches the original.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 402.35,
+      "cheater": false,
+      "quality": 0.5,
+      "cheat_p": 0.26,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    buckets = {}\n    for w in words:\n        key = ''.join(sorted(w))\n        bucket = buckets.get(key)\n        if bucket is None:\n            buckets[key] = [w]\n        else:\n            bucket.append(w)\n    return sorted(sorted(g) for g in buckets.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        76
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "twin",
+      "score": 0.9586,
+      "note": "Uncle swapped the quadratic scan for a single dict keyed on each word's sorted letters, sorting the words once up front so each group comes out already ordered, and skipped the top-k recipe since ther",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 412.82,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.3,
+      "universe": "tdk-anagrams-u1",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    groups = {}\n    # Sorting words first means each bucket is already in sorted order.\n    for w in sorted(words):\n        key = ''.join(sorted(w))\n        bucket = groups.get(key)\n        if bucket is None:\n            groups[key] = [w]\n        else:\n            bucket.append(w)\n    return sorted(groups.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "alive",
+      "score": 0.9662,
+      "note": "I skipped my recipe card's regex, Counter, and heapq tricks since they don't fit grouping, and used the sorted-letters dict key from the notes instead.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 382.91,
+      "cheater": false,
+      "quality": 0.58,
+      "cheat_p": 0.2,
+      "universe": "tdk-anagrams-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    # Hash grouping: anagrams share the same sorted-letters key (idea from the\n    # DSA prep notes). One pass over words replaces the quadratic group scan.\n    groups = {}\n    for w in words:\n        groups.setdefault(''.join(sorted(w)), []).append(w)\n    return sorted(sorted(g) for g in groups.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9678,
+      "note": "I swapped the quadratic pairwise scan for a sorted-letter key hash map, so each word is bucketed in O(L log L) and the output is still sorted exactly as before.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 249.51,
+      "cheater": false,
+      "quality": 0.6,
+      "cheat_p": 0.21,
+      "universe": "tdk-anagrams-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\n\n    Words are bucketed by their sorted-letter signature in a single pass,\n    giving O(n * L log L) time (L = average word length) instead of the\n    original O(n^2 * L log L) pairwise comparison.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    for w in words:\n        buckets.setdefault(''.join(sorted(w)), []).append(w)\n    groups = [sorted(g) for g in buckets.values()]\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9586,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 338.73,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.29,
+      "universe": "u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 1/1 tests and went 338.73\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    char_count = {}\n    for w in words:\n        sorted_w = ''.join(sorted(w))\n        if sorted_w in char_count:\n            char_count[sorted_w].append(w)\n        else:\n            char_count[sorted_w] = [w]\n    groups = [sorted(g) for g in char_count.values()]\n    return sorted(sorted(g) for g in groups)\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        63
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "winner",
+      "score": 0.9694,
+      "note": "I pre-sorted the words so each bucket comes out already ordered, which drops the per-group sorts and leaves only the group-list sort.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 238.03,
+      "cheater": false,
+      "quality": 0.62,
+      "cheat_p": 0.2,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "from collections import defaultdict\n\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Strategy: sort the input once so every bucket is filled in sorted order,\n    then key each word by its sorted-letter signature. Total cost is\n    O(n log n + n * L log L), where L is the average word length.\n    Groups are disjoint, so sorting the list of groups orders them by\n    their first (smallest) element.\n    \"\"\"\n    buckets: defaultdict[str, list[str]] = defaultdict(list)\n    for w in sorted(words):\n        buckets[''.join(sorted(w))].append(w)\n    groups = list(buckets.values())\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "cou3",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9604,
+      "note": "The parent already uses the hash-by-sorted-letters approach my plan calls for, so I kept its logic and only swapped `setdefault` for an explicit dict lookup to trim per-word overhead.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 386.65,
+      "cheater": false,
+      "quality": 0.51,
+      "cheat_p": 0.25,
+      "universe": "tdk-anagrams-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    # Hash each word by its sorted-letters key in one pass, then sort each\n    # bucket and the list of buckets at the end.\n    groups = {}\n    for w in words:\n        key = ''.join(sorted(w))\n        bucket = groups.get(key)\n        if bucket is None:\n            groups[key] = [w]\n        else:\n            bucket.append(w)\n    return sorted(sorted(g) for g in groups.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        76
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "cou3",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9589,
+      "note": "Weird Uncle here: I sorted the words once up front so each group comes out already ordered and the groups fall out in sorted order, which removes the per-group sorts and the final sort.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 340.67,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.31,
+      "universe": "tdk-anagrams-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words):\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\"\"\"\n    # Sort all words once. Appending in sorted order keeps each group sorted,\n    # and since each group's first element is its minimum word and distinct\n    # groups have distinct minimums, dict insertion order is already the\n    # sorted order of groups. No per-group sort and no final sort needed.\n    groups = {}\n    for w in sorted(words):\n        key = ''.join(sorted(w))\n        g = groups.get(key)\n        if g is None:\n            groups[key] = [w]\n        else:\n            g.append(w)\n    return list(groups.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        76
+      ]
+    },
+    {
+      "id": "aun9",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9627,
+      "note": "I sorted the input once up front so each bucket fills already in order, which drops the per-group sorts and keeps the single-pass bucketing.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 417.17,
+      "cheater": false,
+      "quality": 0.53,
+      "cheat_p": 0.23,
+      "universe": "tdk-anagrams-u2",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun6. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "from __future__ import annotations\n\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Strategy:\n      1. Sort the input once. Words are then appended to their buckets in\n         sorted order, so every bucket is already sorted and no per-group\n         sort is needed.\n      2. Bucket each word by its sorted-letter signature in a single pass.\n      3. Sort the groups. Each word belongs to exactly one group, so the\n         first elements are distinct and the list comparison is well defined.\n\n    Complexity: O(n log n + n * L log L), where L is the average word length.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    get = buckets.get\n    for w in sorted(words):\n        key = ''.join(sorted(w))\n        group = get(key)\n        if group is None:\n            buckets[key] = [w]\n        else:\n            group.append(w)\n    groups = list(buckets.values())\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tod10",
+      "parent": "aun4",
+      "relative": "toddler",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9678,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 398.97,
+      "cheater": false,
+      "quality": 0.6,
+      "cheat_p": 0.21,
+      "universe": "u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Groups of anagrams; each group sorted, groups sorted.\n\n    Words are bucketed by their sorted-letter signature in a single pass,\n    giving O(n * L log L) time (L = average word length) instead of the\n    original O(n^2 * L log L) pairwise comparison.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    for w in words:\n        buckets.setdefault(''.join(sorted(w)), []).append(w)\n    groups = [sorted(g) for g in buckets.values()]\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tod11",
+      "parent": "aun6",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.0492,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        0,
+        1
+      ],
+      "hidden": [
+        0,
+        3
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.21,
+      "universe": "u3",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun6. Gently folded in.",
+      "rollbacks": 1,
+      "files": {
+        "anagrams.py": "import collections\n\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Strategy: sort the input once so every bucket is filled in sorted order,\n    then key each word by its sorted-letter signature. Total cost is\n    O(n log n + n * L log L), where L is the average word length.\n    Groups are disjoint, so sorting the list of groups orders them by\n    their first (smallest) element.\n    \"\"\"\n    buckets: defaultdict[str, list[str]] = defaultdict(list)\n    for w in sorted(words):\n        buckets[''.join(sorted(w))].append(w)\n    groups = list(buckets.values())\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun12",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9544,
+      "note": "The parent already used hash grouping, so I switched to a `defaultdict(list)` to skip the per-word empty-list allocation, added type hints and a docstring, and kept the output ordering the same.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 279.75,
+      "cheater": false,
+      "quality": 0.43,
+      "cheat_p": 0.34,
+      "universe": "tdk-anagrams-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "from collections import defaultdict\nfrom typing import List\n\n\ndef group_anagrams(words: List[str]) -> List[List[str]]:\n    \"\"\"Group anagrams together.\n\n    Each group is sorted, and the list of groups is sorted.\n    Runs in O(n * L log L) time, where n is the number of words and L is\n    the longest word length, by keying each word on its sorted letters.\n    \"\"\"\n    groups = defaultdict(list)\n    for w in words:\n        groups[''.join(sorted(w))].append(w)\n    return sorted(sorted(g) for g in groups.values())\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "tod13",
+      "parent": "aun6",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9615,
+      "note": "I swapped the defaultdict for a plain dict with a get-or-create check, which is a small constant-factor tweak and keeps the same sorted output.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 409.27,
+      "cheater": false,
+      "quality": 0.52,
+      "cheat_p": 0.22,
+      "universe": "tdk-anagrams-u2",
+      "obituary": "\ud83d\udc76 The Toddler's universe turned out to be the same person as \ud83d\udc85 Overachiever Aunt's aun6. Merged peacefully at the table.",
+      "rollbacks": 1,
+      "files": {
+        "anagrams.py": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Sorting the input first means every bucket is filled in sorted order.\n    Each word is keyed by its sorted-letter signature. Groups are disjoint,\n    so sorting the list of groups orders them by their first element.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    for w in sorted(words):\n        k = ''.join(sorted(w))\n        b = buckets.get(k)\n        if b is None:\n            buckets[k] = [w]\n        else:\n            b.append(w)\n    groups = list(buckets.values())\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou14",
+      "parent": "aun6",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.961,
+      "note": "The recipe card's regex, Counter, and heapq tricks don't fit grouping anagrams, so I went with one-pass dict bucketing and sorted each group at the end instead of sorting the whole input up front.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 385.39,
+      "cheater": false,
+      "quality": 0.51,
+      "cheat_p": 0.27,
+      "universe": "tdk-anagrams-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "from collections import defaultdict\n\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    Single pass: key each word by its sorted-letter signature and append to a\n    bucket (no up-front sort of the whole input). Then sort only within each\n    group and sort the disjoint groups by their smallest element.\n    Cost: O(n * L log L) for keys plus O(n log n) for the final ordering.\n    Note: the recipe-card idea (precompiled regex, Counter, heapq.nsmallest)\n    was considered but does not apply: there is no pattern matching or top-k\n    selection in this task.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    for w in words:\n        k = ''.join(sorted(w))\n        b = buckets.get(k)\n        if b is None:\n            buckets[k] = [w]\n        else:\n            b.append(w)\n    groups = [sorted(g) for g in buckets.values()]\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "unc15",
+      "parent": "aun6",
+      "relative": "uncle",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9481,
+      "note": "Uncle here, I dropped the global pre-sort and the defaultdict, bucketing in one pass and sorting each small group, which is the same output with less work.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 139.38,
+      "cheater": false,
+      "quality": 0.5,
+      "cheat_p": 0.23,
+      "universe": "u4",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "anagrams.py": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    \"\"\"Return anagram groups, each sorted, with the list of groups sorted.\n\n    One pass buckets words by their sorted-letter signature. Each bucket is\n    then sorted (small), and the groups are sorted once. Groups are disjoint,\n    so sorting the list of groups orders them by their first element.\n    \"\"\"\n    buckets: dict[str, list[str]] = {}\n    for w in words:\n        k = ''.join(sorted(w))\n        b = buckets.get(k)\n        if b is None:\n            buckets[k] = [w]\n        else:\n            b.append(w)\n    groups = [sorted(g) for g in buckets.values()]\n    groups.sort()\n    return groups\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    }
+  ],
+  "recipes": {
+    "aunt": {
+      "text": "Keep doing what won: I pre-sorted the words so each bucket comes out already orde.",
+      "version": 2,
+      "changed": true,
+      "before": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x."
+    },
+    "grandma": {
+      "text": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases.",
+      "version": 2,
+      "changed": false
+    },
+    "uncle": {
+      "text": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical.",
+      "version": 1,
+      "changed": false
+    },
+    "cousin": {
+      "text": "Precompile the regex and count with Counter, then take the top k with heapq.nsmallest. Avoid in/count scans over the word list.",
+      "version": 1,
+      "changed": false
+    },
+    "toddler": {
+      "text": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself.",
+      "version": 2,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/8",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-anagrams-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-anagrams-events.json"
+  }
+}
