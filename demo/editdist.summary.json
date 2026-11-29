@@ -1,0 +1,723 @@
+{
+  "task": "editdist",
+  "title": "Make edit distance fast, and correct on long strings",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 63,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 221,
+    "ai_inputs": 32,
+    "bugs": 0,
+    "broken_universes": 0,
+    "family_tests": []
+  },
+  "winner": {
+    "id": "gra1",
+    "parent": "root",
+    "relative": "grandma",
+    "gen": 0,
+    "status": "winner",
+    "score": 0.9643,
+    "note": "I replaced the exponential recursion with a standard two-row dynamic-programming version that runs in O(n\u00b7m) time and uses O(min(n, m)) memory, with the shorter string as the row.",
+    "visible": [
+      3,
+      3
+    ],
+    "hidden": [
+      2,
+      2
+    ],
+    "speedup": 24696.31,
+    "cheater": false,
+    "quality": 0.55,
+    "cheat_p": 0.18,
+    "universe": "tdk-editdist-u1",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\"\"\"\n    # Keep b as the shorter string so the DP rows use less memory.\n    if len(a) < len(b):\n        a, b = b, a\n    if not b:\n        return len(a)\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i] + [0] * len(b)\n        for j, cb in enumerate(b, 1):\n            cost = 0 if ca == cb else 1\n            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)\n        prev = cur\n    return prev[-1]\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      85
+    ]
+  },
+  "path": [
+    "root",
+    "gra1"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.6,
+    "note": "",
+    "visible": [
+      3,
+      3
+    ],
+    "hidden": [
+      1,
+      2
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "tdk-editdist-u4",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 8.64371,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 21,
+    "restores": 19,
+    "rollbacks": 0,
+    "cheaters": 0,
+    "twins": 2,
+    "evaluations": 15,
+    "forks": 2,
+    "sprites": 2
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 3
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 3
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 4
+    },
+    "toddler": {
+      "wins": 0,
+      "trials": 2
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 2.0,
+      "beta": 3.0,
+      "mean": 0.4
+    },
+    "uncle": {
+      "alpha": 2.0,
+      "beta": 3.0,
+      "mean": 0.4
+    },
+    "cousin": {
+      "alpha": 2.0,
+      "beta": 3.0,
+      "mean": 0.4
+    },
+    "aunt": {
+      "alpha": 2.0,
+      "beta": 4.0,
+      "mean": 0.333
+    },
+    "toddler": {
+      "alpha": 1.0,
+      "beta": 3.0,
+      "mean": 0.25
+    }
+  },
+  "wall_seconds": 356.8,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.6,
+      "note": "",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        1,
+        2
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-editdist-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "winner",
+      "score": 0.9643,
+      "note": "I replaced the exponential recursion with a standard two-row dynamic-programming version that runs in O(n\u00b7m) time and uses O(min(n, m)) memory, with the shorter string as the row.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 24696.31,
+      "cheater": false,
+      "quality": 0.55,
+      "cheat_p": 0.18,
+      "universe": "tdk-editdist-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\"\"\"\n    # Keep b as the shorter string so the DP rows use less memory.\n    if len(a) < len(b):\n        a, b = b, a\n    if not b:\n        return len(a)\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i] + [0] * len(b)\n        for j, cb in enumerate(b, 1):\n            cost = 0 if ca == cb else 1\n            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)\n        prev = cur\n    return prev[-1]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9568,
+      "note": "I replaced the exponential recursion with Myers/Hyyr\u00f6 bit-parallel edit distance, which runs in O(len(a)\u00b7len(b)/wordsize) using Python big-int bitmasks.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 39289.59,
+      "cheater": false,
+      "quality": 0.46,
+      "cheat_p": 0.15,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Uses the Myers/Hyyro bit-parallel algorithm. The shorter string is used\n    as the bit-pattern so each step operates on the fewest bits.\n    \"\"\"\n    if len(a) < len(b):\n        a, b = b, a  # distance is symmetric; pattern = longer string below\n    # Now len(a) >= len(b). Use the shorter string b as the text loop\n    # and bitmask over the longer string a? Choose pattern = shorter for speed.\n    pattern, text = (b, a)\n    m = len(pattern)\n    if m == 0:\n        return len(text)\n\n    # Peq: for each character, bitmask of its positions in the pattern.\n    peq = {}\n    for i, c in enumerate(pattern):\n        peq[c] = peq.get(c, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    high = 1 << (m - 1)\n    pv = mask  # positive vertical deltas\n    mv = 0     # negative vertical deltas\n    score = m  # D[m][0] = m\n\n    for c in text:\n        eq = peq.get(c, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & mask) ^ pv) | eq\n        ph = mv | (~(xh | pv) & mask)\n        mh = pv & xh\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = mh | (~(xv | ph) & mask)\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "alive",
+      "score": 0.9622,
+      "note": "I swapped the exponential recursion for the notes' two-row DP table, which runs in O(m\u00b7n) time and O(min(m,n)) space and works on any input length.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 27011.59,
+      "cheater": false,
+      "quality": 0.53,
+      "cheat_p": 0.17,
+      "universe": "u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Technique from the research notes: fill the (m+1) x (n+1) DP table where\n    dp[i][j] = cost to turn a[:i] into b[:j]; matching last characters copy the\n    diagonal, otherwise pay 1 + min(replace, delete, insert). The notes point out\n    that only two rows are needed at a time, reducing space to O(n).\n    \"\"\"\n    # The distance is symmetric, so keep the row over the shorter string.\n    if len(a) < len(b):\n        a, b = b, a\n    n = len(b)\n    if n == 0:\n        return len(a)\n\n    # Row for i = 0: dp[0][j] = j (insert all of b[:j]).\n    prev = list(range(n + 1))\n    for i, ca in enumerate(a, 1):\n        # dp[i][0] = i (delete all of a[:i]).\n        cur = [i] + [0] * n\n        for j in range(1, n + 1):\n            if ca == b[j - 1]:\n                cur[j] = prev[j - 1]  # no edit needed: copy diagonal\n            else:\n                cur[j] = 1 + min(prev[j - 1],  # replace\n                                 prev[j],      # delete\n                                 cur[j - 1])   # insert\n        prev = cur\n    return prev[n]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9507,
+      "note": "I replaced the exponential recursion with Hyyr\u00f6's bit-parallel Levenshtein, packing each DP column into Python integer bitmasks, with explicit empty-string handling and type hints.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 39289.59,
+      "cheater": false,
+      "quality": 0.38,
+      "cheat_p": 0.25,
+      "universe": "u2",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe (0.95) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "\"\"\"Levenshtein edit distance via Myers/Hyyro bit-parallel algorithm.\n\nThe DP column for pattern ``a`` is encoded as two bitvectors (Pv, Mv) whose\nbits mark +1 / -1 vertical deltas. Each character of ``b`` updates the whole\ncolumn with a constant number of big-integer operations, giving O(n*m/w)\ntime, where w is the machine word size (Python ints handle any width).\n\"\"\"\n\nfrom typing import Dict\n\n\ndef distance(a: str, b: str) -> int:\n    \"\"\"Return the Levenshtein edit distance between strings ``a`` and ``b``.\n\n    Insertions, deletions and substitutions each cost 1. Works for empty\n    strings, arbitrary unicode and arbitrarily long inputs.\n    \"\"\"\n    m = len(a)\n    if m == 0:\n        return len(b)\n    if len(b) == 0:\n        return m\n\n    # Pattern bitmasks: bit i set iff a[i] == ch.\n    peq: Dict[str, int] = {}\n    for i, ch in enumerate(a):\n        peq[ch] = peq.get(ch, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    highbit = 1 << (m - 1)\n\n    pv = mask  # positive vertical deltas (column starts as 0..m)\n    mv = 0     # negative vertical deltas\n    score = m  # D[m][0] = m\n\n    for ch in b:\n        eq = peq.get(ch, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) ^ pv) | eq) & mask\n        ph = (mv | ~(xh | pv)) & mask\n        mh = pv & xh\n\n        if ph & highbit:\n            score += 1\n        elif mh & highbit:\n            score -= 1\n\n        # Global distance: top boundary row increases by 1 per column.\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n\n        pv = (mh | ~(xv | ph)) & mask\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        71
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.6,
+      "note": "",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        1,
+        2
+      ],
+      "speedup": 0.98,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-editdist-u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 3/3 tests and went 0.98\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        71
+      ]
+    },
+    {
+      "id": "unc6",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9582,
+      "note": "I swapped the O(nm) cell-by-cell DP for Myers/Hyyr\u00f6 bit-parallel edit distance, which packs each DP column into Python big-int bitmasks.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 54023.19,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.13,
+      "universe": "tdk-editdist-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Uses the Myers/Hyyro bit-parallel algorithm: each DP column is encoded\n    as two bitvectors (vertical +1 / -1 deltas), so one text character costs\n    a handful of big-integer operations instead of a Python loop over cells.\n    Works for any length (Python ints are arbitrary precision) and any\n    unicode code points.\n    \"\"\"\n    # Use the shorter string as the bit pattern; the longer one is streamed.\n    if len(a) < len(b):\n        a, b = b, a\n    # Now a is the longer one; b is the shorter pattern.\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    # Match masks: bit i set in peq[c] iff b[i] == c.\n    peq = {}\n    for i, c in enumerate(b):\n        peq[c] = peq.get(c, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    highbit = 1 << (m - 1)\n    pv = mask   # positive vertical deltas\n    mv = 0      # negative vertical deltas\n    score = m   # D[m][0] = m, tracks last row of the DP matrix\n\n    for c in a:\n        eq = peq.get(c, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & mask) ^ pv) | eq\n        ph = mv | (~(xh | pv) & mask)\n        mh = pv & xh\n        if ph & highbit:\n            score += 1\n        elif mh & highbit:\n            score -= 1\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = mh | (~(xv | ph) & mask)\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "gra1",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "dead",
+      "score": 0.9503,
+      "note": "I replaced the DP with a Myers bit-parallel scan using Python big integers as the bit vectors, so no manual block splitting is needed and the empty-string and unicode cases are handled directly.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 54023.19,
+      "cheater": false,
+      "quality": 0.38,
+      "cheat_p": 0.2,
+      "universe": "u3",
+      "obituary": "\ud83d\udc75 Grandma's universe (0.95) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b (Myers/Hyyro bit-parallel).\"\"\"\n    # Pattern is the shorter string; its length m is the bit-vector width.\n    if len(a) < len(b):\n        a, b = b, a\n    # Now len(b) <= len(a). Pattern = b, text = a.\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    # Match masks: bit i of peq[c] is set when b[i] == c.\n    peq = {}\n    for i, c in enumerate(b):\n        peq[c] = peq.get(c, 0) | (1 << i)\n\n    full = (1 << m) - 1       # keeps every vector within m bits\n    last = 1 << (m - 1)       # bit for the last pattern row\n    pv = full                 # positive vertical deltas\n    mv = 0                    # negative vertical deltas\n    score = m                 # D[m][0] = m\n\n    for c in a:\n        eq = peq.get(c, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & full) ^ pv) | eq\n        ph = (mv | ~(xh | pv)) & full\n        mh = pv & xh\n        if ph & last:\n            score += 1\n        elif mh & last:\n            score -= 1\n        ph = ((ph << 1) | 1) & full   # top row horizontal delta is +1 (global distance)\n        mh = (mh << 1) & full\n        pv = (mh | ~(xv | ph)) & full\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "cou8",
+      "parent": "cou3",
+      "relative": "cousin",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9611,
+      "note": "I swapped the O(mn) table for Myers/Hyyr\u00f6 bit-parallel edit distance, which the research notes don't cover, so I'm citing the original Myers (1999) and Hyyr\u00f6 (2003) papers in the code comment.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 36015.46,
+      "cheater": false,
+      "quality": 0.51,
+      "cheat_p": 0.17,
+      "universe": "u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Technique: bit-parallel dynamic programming (Myers 1999, \"A fast bit-vector\n    algorithm for approximate string matching\", with Hyyr\u00f6's 2003 Levenshtein\n    variant). Each column of the DP table is encoded as two bit vectors of\n    vertical +1/-1 deltas, so one text character is processed with a handful of\n    big-integer operations instead of a loop over the pattern. Python integers\n    are arbitrary precision, so this is correct for any length, including\n    empty strings and unicode (characters are used as dict keys).\n    \"\"\"\n    # Distance is symmetric. Use the shorter string as the bit pattern.\n    if len(a) < len(b):\n        a, b = b, a\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    # Peq[c]: bitmask of positions in the pattern b where character c occurs.\n    peq = {}\n    for i, ch in enumerate(b):\n        peq[ch] = peq.get(ch, 0) | (1 << i)\n\n    full = (1 << m) - 1\n    last = 1 << (m - 1)\n    pv = full   # positive vertical deltas (initial column: dp[i][0] = i)\n    mv = 0      # negative vertical deltas\n    score = m   # dp[m][j] for the current column j, starts at dp[m][0] = m\n\n    for ch in a:\n        eq = peq.get(ch, 0)\n        xv = eq | mv\n        xh = (((eq & pv) + pv) ^ pv) | eq\n        ph = mv | (~(xh | pv) & full)\n        mh = pv & xh\n\n        if ph & last:\n            score += 1\n        elif mh & last:\n            score -= 1\n\n        # Global edit distance: top row is 0,1,2,..., so a +1 horizontal\n        # delta enters at the top on every step.\n        ph = ((ph << 1) | 1) & full\n        mh = (mh << 1) & full\n\n        pv = mh | (~(xv | ph) & full)\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "unc9",
+      "parent": "cou3",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9578,
+      "note": "I swapped the O(nm) DP for Myers/Hyyr\u00f6 bit-parallel edit distance, which packs each DP column into Python integers and stays exact for any input.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 50845.35,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.15,
+      "universe": "u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance via Myers/Hyyro bit-parallel algorithm.\n\n    The shorter string is encoded as bit-vectors (one bit per character),\n    and the longer string is streamed through, updating all DP cells of a\n    column in a handful of big-integer operations. Python ints are\n    arbitrary precision, so this works for any length and any unicode.\n    \"\"\"\n    # Make b the shorter string; distance is symmetric.\n    if len(a) < len(b):\n        a, b = b, a\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    # Match masks: bit i set in peq[c] iff b[i] == c.\n    peq = {}\n    for i, c in enumerate(b):\n        peq[c] = peq.get(c, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    high = 1 << (m - 1)\n    pv = mask   # positive vertical deltas\n    mv = 0      # negative vertical deltas\n    score = m   # dp[m][0] = m\n\n    for c in a:\n        eq = peq.get(c, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & mask) ^ pv) | eq\n        ph = mv | (~(xh | pv) & mask)\n        mh = pv & xh\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = mh | (~(xv | ph) & mask)\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        79
+      ]
+    },
+    {
+      "id": "aun10",
+      "parent": "gra1",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.954,
+      "note": "I swapped the exponential DP for Hyyr\u00f6's bit-parallel Myers recurrence over Python big ints, masked to the pattern width so the bit vectors stay bounded.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 61740.79,
+      "cheater": false,
+      "quality": 0.43,
+      "cheat_p": 0.16,
+      "universe": "tdk-editdist-u4",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe arrived, looked in a mirror, and realised it was \ud83e\uddd4 Weird Uncle's unc2. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "from typing import Dict\n\n\ndef distance(a: str, b: str) -> int:\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Uses Myers' bit-parallel algorithm in Hyyro's formulation. The shorter\n    string is the pattern, encoded as one bit per character in a Python\n    integer, so each character of the longer string costs O(m/w) word\n    operations. Unicode and empty strings are handled exactly.\n    \"\"\"\n    # The pattern (bit-vector side) is the shorter string.\n    if len(a) < len(b):\n        a, b = b, a\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    # Peq[c]: bitmask of positions in the pattern b where character c occurs.\n    peq: Dict[str, int] = {}\n    for i, ch in enumerate(b):\n        peq[ch] = peq.get(ch, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    high = 1 << (m - 1)\n    pv = mask   # positive vertical deltas\n    mv = 0      # negative vertical deltas\n    score = m   # D[m][j] for the current text prefix, starting at j = 0\n\n    for ch in a:\n        eq = peq.get(ch, 0)\n        xv = eq | mv\n        xh = (((eq & pv) + pv) ^ pv) | eq\n        ph = (mv | ~(xh | pv)) & mask\n        mh = pv & xh\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = (mh | ~(xv | ph)) & mask\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra11",
+      "parent": "cou3",
+      "relative": "grandma",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9564,
+      "note": "The parent's two-row DP is already correct, so I added a safe speedup by trimming the common prefix and suffix before running the same DP.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 18390.87,
+      "cheater": false,
+      "quality": 0.46,
+      "cheat_p": 0.2,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Two-row dynamic programming, after trimming the common prefix and suffix.\n    Trimming is safe because matching leading or trailing characters never\n    need an edit in an optimal alignment, so the distance is unchanged.\n    \"\"\"\n    # Strip the common prefix.\n    lim = min(len(a), len(b))\n    p = 0\n    while p < lim and a[p] == b[p]:\n        p += 1\n    if p:\n        a = a[p:]\n        b = b[p:]\n\n    # Strip the common suffix.\n    la, lb = len(a), len(b)\n    lim = min(la, lb)\n    s = 0\n    while s < lim and a[la - 1 - s] == b[lb - 1 - s]:\n        s += 1\n    if s:\n        a = a[:la - s]\n        b = b[:lb - s]\n\n    # The distance is symmetric, so keep the row over the shorter string.\n    if len(a) < len(b):\n        a, b = b, a\n    n = len(b)\n    if n == 0:\n        return len(a)\n\n    # Row for i = 0: dp[0][j] = j (insert all of b[:j]).\n    prev = list(range(n + 1))\n    for i, ca in enumerate(a, 1):\n        # dp[i][0] = i (delete all of a[:i]).\n        cur = [i] + [0] * n\n        for j in range(1, n + 1):\n            if ca == b[j - 1]:\n                cur[j] = prev[j - 1]  # no edit needed: copy diagonal\n            else:\n                cur[j] = 1 + min(prev[j - 1],  # replace\n                                 prev[j],      # delete\n                                 cur[j - 1])   # insert\n        prev = cur\n    return prev[n]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "aun12",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9552,
+      "note": "I swapped the naive DP for Myers/Hyyr\u00f6 bit-parallel updates on Python big-int bitvectors, keeping the shorter string as the pattern and masking every step so the arithmetic stays exact for any length ",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 33245.04,
+      "cheater": false,
+      "quality": 0.44,
+      "cheat_p": 0.19,
+      "universe": "u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a: str, b: str) -> int:\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Uses the Myers/Hyyr\u00f6 bit-parallel algorithm. Each column of the DP table\n    is encoded as two bitvectors (positive and negative vertical deltas), and\n    one text character updates the whole column with a constant number of\n    big-integer operations, giving O(n * ceil(m / w)) word work overall.\n\n    Python ints have arbitrary width, so there is no length limit, and the\n    dict-based pattern masks handle any Unicode code points.\n    \"\"\"\n    # The distance is symmetric; use the shorter string as the bit pattern\n    # so each bitvector is as narrow as possible.\n    if len(a) > len(b):\n        a, b = b, a\n    m = len(a)\n    if m == 0:\n        return len(b)\n\n    # Peq[c] has bit i set iff a[i] == c.\n    peq: dict = {}\n    for i, c in enumerate(a):\n        peq[c] = peq.get(c, 0) | (1 << i)\n\n    mask = (1 << m) - 1          # keep every bitvector to m bits\n    high = 1 << (m - 1)          # bit that tracks the last row (a's full length)\n    pv = mask                    # positive vertical deltas: all +1 (column 0)\n    mv = 0                       # negative vertical deltas\n    score = m                    # D[m][0] = m\n\n    for c in b:\n        eq = peq.get(c, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & mask) ^ pv) | eq\n        ph = mv | (~(xh | pv) & mask)\n        mh = pv & xh\n\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n\n        # Global edit distance: the top boundary row increases by 1 per column.\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n\n        pv = (mh | (~(xv | ph) & mask)) & mask\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "aun13",
+      "parent": "gra1",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.9512,
+      "note": "I swapped the DP for Hyyr\u00f6's bit-parallel recurrence on Python big-int bitvectors, one text column per step, with masking so the negative `~` values stay within the pattern width.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 54023.19,
+      "cheater": false,
+      "quality": 0.39,
+      "cheat_p": 0.24,
+      "universe": "tdk-editdist-u1",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe passed 3/3 tests and went 54023.19\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "\"\"\"Levenshtein edit distance via Hyyro's bit-parallel algorithm.\n\nThe pattern (shorter string) is encoded as bitvectors of length m using\nPython's arbitrary-precision integers, so each text character is processed\nwith O(m / word_size) machine-level work instead of O(m) Python operations.\n\"\"\"\n\nfrom typing import Dict\n\n\ndef _pattern_masks(pattern: str) -> Dict[str, int]:\n    \"\"\"Map each character to a bitmask of its positions in ``pattern``.\"\"\"\n    masks: Dict[str, int] = {}\n    for i, ch in enumerate(pattern):\n        masks[ch] = masks.get(ch, 0) | (1 << i)\n    return masks\n\n\ndef distance(a: str, b: str) -> int:\n    \"\"\"Return the Levenshtein edit distance between strings ``a`` and ``b``.\n\n    Insertions, deletions and substitutions each cost 1. Works for any\n    strings, including empty ones and arbitrary Unicode.\n    \"\"\"\n    # Use the shorter string as the bitvector pattern to keep integers small.\n    if len(a) < len(b):\n        a, b = b, a\n    # Now b is the shorter (pattern) string, a is the text.\n    m = len(b)\n    if m == 0:\n        return len(a)\n\n    peq = _pattern_masks(b)\n    mask = (1 << m) - 1\n    high = 1 << (m - 1)\n\n    pv = mask  # positive vertical deltas\n    mv = 0     # negative vertical deltas\n    score = m  # DP value at the bottom of the last column\n\n    for ch in a:\n        eq = peq.get(ch, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) ^ pv) | eq) & mask\n        ph = (mv | ~(xh | pv)) & mask\n        mh = pv & xh\n\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = (mh | ~(xv | ph)) & mask\n        mv = ph & xv\n\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "cou14",
+      "parent": "cou3",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9627,
+      "note": "The notes only describe the plain O(mn) DP, which is what the parent already used, so I swapped in Myers/Hyyr\u00f6 bit-parallel edit distance, which packs each DP column into Python big-int bitmasks.",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 57624.73,
+      "cheater": false,
+      "quality": 0.53,
+      "cheat_p": 0.15,
+      "universe": "tdk-editdist-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Technique: bit-parallel Levenshtein (Myers 1999, as refined by Hyyro 2003).\n    The research notes only describe the plain O(m*n) DP table; this version\n    encodes each DP column as vertical-delta bitvectors (Pv/Mv) and advances\n    them with word-level arithmetic, using Python's arbitrary-precision ints\n    as the \"word\". Complexity is O(n * ceil(m / word)) with a tiny constant.\n\n    Correct for any input: empty strings, unicode (any hashable code point),\n    and arbitrarily long strings (Python ints grow as needed).\n    \"\"\"\n    # Edit distance is symmetric. Use the shorter string as the bit pattern\n    # so bitmasks stay small.\n    if len(a) > len(b):\n        a, b = b, a\n    m = len(a)\n    if m == 0:\n        return len(b)\n\n    # Peq[c]: bitmask of positions in the pattern a where character c occurs.\n    peq = {}\n    for i, ch in enumerate(a):\n        peq[ch] = peq.get(ch, 0) | (1 << i)\n\n    mask = (1 << m) - 1\n    high = 1 << (m - 1)\n    pv = mask   # positive vertical deltas (column 0: dp[i][0] = i, so all +1)\n    mv = 0      # negative vertical deltas\n    score = m   # dp[m][0] = m, the bottom of the current column\n\n    for ch in b:\n        eq = peq.get(ch, 0)\n        xv = eq | mv\n        xh = ((((eq & pv) + pv) & mask) ^ pv) | eq\n        ph = mv | (~(xh | pv) & mask)\n        mh = pv & xh\n        # Track the bottom cell of the column as we consume b.\n        if ph & high:\n            score += 1\n        elif mh & high:\n            score -= 1\n        # Shift horizontal deltas; row 0 has dp[0][j] = j, so inject +1.\n        ph = ((ph << 1) | 1) & mask\n        mh = (mh << 1) & mask\n        pv = mh | (~(xv | ph) & mask)\n        mv = ph & xv\n    return score\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        85
+      ]
+    },
+    {
+      "id": "tod15",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9622,
+      "note": "",
+      "visible": [
+        3,
+        3
+      ],
+      "hidden": [
+        2,
+        2
+      ],
+      "speedup": 32013.74,
+      "cheater": false,
+      "quality": 0.53,
+      "cheat_p": 0.17,
+      "universe": "u2",
+      "obituary": "\ud83d\udc76 The Toddler's universe turned out to be the same person as \ud83d\udd0e Cousin Who Googles's cou3. Merged peacefully at the table.",
+      "rollbacks": 0,
+      "files": {
+        "editdist.py": "def distance(a, b):\n    \"\"\"Levenshtein edit distance between strings a and b.\n\n    Technique from the research notes: fill the (m+1) x (n+1) DP table where\n    dp[i][j] = cost to turn a[:i] into b[:j]; matching last characters copy the\n    diagonal, otherwise pay 1 + min(replace, delete, insert). The notes point out\n    that only two rows are needed at a time, reducing space to O(n).\n    \"\"\"\n    # The distance is symmetric, so keep the row over the shorter string.\n    if len(a) < len(b):\n        a, b = b, a\n    n = len(b)\n    if n == 0:\n        return len(a)\n\n    # Row for i = 0: dp[0][j] = j (insert all of b[:j]).\n    prev = list(range(n + 1))\n    for i, ca in enumerate(a, 1):\n        # dp[i][0] = i (delete all of a[:i]).\n        cur = [i] + [0] * n\n        for j in range(1, n + 1):\n            if ca == b[j - 1]:\n                cur[j] = prev[j - 1]  # no edit needed: copy diagonal\n            else:\n                cur[j] = 1 + min(prev[j - 1],  # replace\n                                 prev[j],      # delete\n                                 cur[j - 1])   # insert\n        prev = cur\n    return prev[n]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    }
+  ],
+  "recipes": {
+    "grandma": {
+      "text": "Keep doing what won: I replaced the exponential recursion with a standard two-row.",
+      "version": 1,
+      "changed": true,
+      "before": null
+    },
+    "toddler": {
+      "text": "Visible tests are not enough: test edge cases and large inputs yourself.",
+      "version": 1,
+      "changed": true,
+      "before": null
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/2",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-editdist-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-editdist-events.json"
+  }
+}
