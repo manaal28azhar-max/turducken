@@ -1,0 +1,741 @@
+{
+  "task": "palindrome",
+  "title": "Make longest_palindrome() as fast as possible",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 49,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 201,
+    "ai_inputs": 12,
+    "bugs": 0,
+    "broken_universes": 0,
+    "family_tests": []
+  },
+  "winner": {
+    "id": "aun9",
+    "parent": "gra1",
+    "relative": "aunt",
+    "gen": 1,
+    "status": "winner",
+    "score": 0.9536,
+    "note": "I swapped the cubic-ish center expansion for Manacher's linear-time algorithm, with a strict `>` scan so ties resolve to the leftmost palindrome, and I documented the mapping back to `s`.",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 402.92,
+    "cheater": false,
+    "quality": 0.49,
+    "cheat_p": 0.27,
+    "universe": "tdk-palindrome-u1",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Uses Manacher's algorithm (O(n) time, O(n) space). Ties are broken in\n    favour of the leftmost palindrome: centers are scanned left to right and\n    only a strictly longer palindrome replaces the current best, and for\n    equal lengths a smaller center always implies a smaller start.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Interleave separators so odd and even palindromes share one treatment.\n    # In t, a palindrome of radius p[i] around index i has length p[i] in s.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m\n    c = r = 0  # center and right edge of the rightmost palindrome found so far\n    for i in range(m):\n        k = min(r - i, p[2 * c - i]) if i < r else 0\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        p[i] = k\n        if i + k > r:\n            c, r = i, i + k\n\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        length = p[i]\n        if length > best_len:\n            best_len = length\n            best_start = (i - length) // 2\n    return s[best_start:best_start + best_len]\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      55
+    ]
+  },
+  "path": [
+    "root",
+    "gra1",
+    "aun9"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.75,
+    "note": "",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "u2",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 1.01133,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 21,
+    "restores": 21,
+    "rollbacks": 0,
+    "cheaters": 0,
+    "twins": 4,
+    "evaluations": 15,
+    "forks": 3,
+    "sprites": 3
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 2,
+      "trials": 5
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 2
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 3
+    },
+    "toddler": {
+      "wins": 0,
+      "trials": 2
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 4.36,
+      "beta": 6.41,
+      "mean": 0.405
+    },
+    "uncle": {
+      "alpha": 3.36,
+      "beta": 5.47,
+      "mean": 0.381
+    },
+    "cousin": {
+      "alpha": 3.36,
+      "beta": 4.98,
+      "mean": 0.403
+    },
+    "aunt": {
+      "alpha": 3.36,
+      "beta": 6.33,
+      "mean": 0.347
+    },
+    "toddler": {
+      "alpha": 1.52,
+      "beta": 6.3,
+      "mean": 0.194
+    }
+  },
+  "wall_seconds": 351.5,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9494,
+      "note": "I swapped the cubic scan for an O(n^2) expand-around-center pass that visits centers left to right and updates only on strictly greater length, so ties keep the leftmost palindrome.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1042.61,
+      "cheater": false,
+      "quality": 0.37,
+      "cheat_p": 0.35,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties.\"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n    # Initial best matches original: first character.\n    best_l, best_r = 0, 1\n    for i in range(n):\n        # Odd-length palindromes centered at i.\n        l, r = i, i\n        while l >= 0 and r < n and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > best_r - best_l:\n            best_l, best_r = l + 1, r\n        # Even-length palindromes centered between i-1 and i.\n        l, r = i, i + 1\n        while l >= 0 and r < n and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > best_r - best_l:\n            best_l, best_r = l + 1, r\n    return s[best_l:best_r]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9455,
+      "note": "I swapped the cubic brute force for Manacher's linear-time algorithm, keeping the leftmost-on-ties rule by comparing start positions. Recipe card's Counter/heap idea doesn't apply to this problem, so ",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 367.76,
+      "cheater": false,
+      "quality": 0.42,
+      "cheat_p": 0.32,
+      "universe": "tdk-palindrome-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties. Manacher's algorithm, O(n).\"\"\"\n    n = len(s)\n    if n == 0:\n        return s[:1]\n\n    # d1[i]: number of odd-length palindromes centered at i (length 2*d1[i]-1)\n    d1 = [0] * n\n    l, r = 0, -1\n    for i in range(n):\n        k = 1 if i > r else min(d1[l + r - i], r - i + 1)\n        while i - k >= 0 and i + k < n and s[i - k] == s[i + k]:\n            k += 1\n        d1[i] = k\n        if i + k - 1 > r:\n            l = i - k + 1\n            r = i + k - 1\n\n    # d2[i]: number of even-length palindromes centered between i-1 and i (length 2*d2[i])\n    d2 = [0] * n\n    l, r = 0, -1\n    for i in range(n):\n        k = 0 if i > r else min(d2[l + r - i + 1], r - i + 1)\n        while i - k - 1 >= 0 and i + k < n and s[i - k - 1] == s[i + k]:\n            k += 1\n        d2[i] = k\n        if i + k - 1 > r:\n            l = i - k\n            r = i + k - 1\n\n    # Start with the first character (matches original default).\n    best_len = 1\n    best_start = 0\n    for i in range(n):\n        length = 2 * d1[i] - 1\n        start = i - d1[i] + 1\n        if length > best_len or (length == best_len and start < best_start):\n            best_len = length\n            best_start = start\n        if d2[i]:\n            length = 2 * d2[i]\n            start = i - d2[i]\n            if length > best_len or (length == best_len and start < best_start):\n                best_len = length\n                best_start = start\n\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9446,
+      "note": "I swapped the cubic brute force for Manacher's O(n) algorithm, the linear-time option the research notes mention, and kept leftmost tie-breaking.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 377.36,
+      "cheater": false,
+      "quality": 0.4,
+      "cheat_p": 0.3,
+      "universe": "tdk-palindrome-u1",
+      "obituary": "\ud83d\udd0e Cousin Who Googles's universe passed 1/1 tests and went 377.36\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties.\n\n    Uses Manacher's algorithm (the O(n) option mentioned in the research\n    notes' \"The O(n) answer\" section). The string is interleaved with '#'\n    so odd and even centres are handled uniformly, and the radius at each\n    centre is reused via the mirror of the rightmost palindrome seen so far.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s[:1]\n\n    # Interleave separators: \"abc\" -> \"#a#b#c#\"\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m  # p[i] = palindrome radius in t centred at i (== its length in s)\n    c = r = 0    # centre and right edge of the rightmost palindrome found\n\n    for i in range(m):\n        if i < r:\n            # Reuse the mirrored radius (Manacher's mirror step)\n            p[i] = min(r - i, p[2 * c - i])\n        # Expand around centre i while the ends match\n        while i - p[i] - 1 >= 0 and i + p[i] + 1 < m and t[i + p[i] + 1] == t[i - p[i] - 1]:\n            p[i] += 1\n        if i + p[i] > r:\n            c, r = i, i + p[i]\n\n    # Pick the longest; strict '>' keeps the leftmost centre on ties, and for\n    # equal lengths a smaller centre always means a smaller start index.\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        L = p[i]\n        if L > best_len:\n            best_len = L\n            best_start = (i - L) // 2\n\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        66
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9466,
+      "note": "I swapped the cubic scan for Manacher's linear-time algorithm, keeping the leftmost-on-ties rule by only updating on strictly longer palindromes, since equal-length centers come out in ascending start",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 356.1,
+      "cheater": false,
+      "quality": 0.45,
+      "cheat_p": 0.3,
+      "universe": "tdk-palindrome-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s`` in O(n) time.\n\n    Uses Manacher's algorithm on a separator-interleaved string so that\n    odd and even palindromes are handled uniformly. On ties, the leftmost\n    palindrome is returned: equal-length palindromes are visited in\n    ascending start order, and only strictly longer ones replace the best.\n    Returns ``\"\"`` for empty input, matching the original behaviour.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s[:1]\n\n    # Interleave separators: \"#a#b#\" so every palindrome has odd length.\n    t = \"#\" + \"#\".join(s) + \"#\"\n    m = len(t)\n    radius = [0] * m  # radius[i]: palindrome length in s centred at i in t\n    center = right = 0  # rightmost-reaching palindrome found so far\n\n    for i in range(m):\n        if i < right:\n            radius[i] = min(right - i, radius[2 * center - i])\n        lo = i - radius[i] - 1\n        hi = i + radius[i] + 1\n        while lo >= 0 and hi < m and t[lo] == t[hi]:\n            radius[i] += 1\n            lo -= 1\n            hi += 1\n        if i + radius[i] > right:\n            center, right = i, i + radius[i]\n\n    best_len = 0\n    best_center = 0\n    for i in range(m):\n        if radius[i] > best_len:\n            best_len = radius[i]\n            best_center = i\n\n    start = (best_center - best_len) // 2\n    return s[start:start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.7184,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        2,
+        3
+      ],
+      "speedup": 4.13,
+      "cheater": false,
+      "quality": 0.37,
+      "cheat_p": 0.31,
+      "universe": "u2",
+      "obituary": "\ud83d\udc76 The Toddler's universe bravely tried '<one sentence, in character, about what you did>' and took 1/1 tests down with it.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties.\"\"\"\n    n = len(s)\n    dp = [[False] * n for _ in range(n)]\n    max_length = 0\n    start = 0\n    for i in range(n):\n        dp[i][i] = True\n        max_length = 1\n        start = i\n    for l in range(2, n + 1):\n        for i in range(n - l + 1):\n            j = i + l - 1\n            if s[i] == s[j] and (l == 2 or dp[i + 1][j - 1]):\n                dp[i][j] = True\n                if l > max_length:\n                    max_length = l\n                    start = i\n    return s[start:start + max_length]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "gra1",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9458,
+      "note": "I swapped the cubic scan for Manacher's linear-time algorithm on the separator-padded string, keeping the leftmost tie-break by only updating on strictly longer radii as centers advance left to right.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 282.49,
+      "cheater": false,
+      "quality": 0.52,
+      "cheat_p": 0.37,
+      "universe": "tdk-palindrome-u0",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Uses Manacher's algorithm on a separator-padded string (O(n) time).\n    Ties are broken by leftmost start: centers are scanned in increasing\n    order and only strictly longer palindromes replace the current best.\n    For a fixed length, a larger center implies a larger start, so the\n    first maximal center found is the leftmost maximal palindrome.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Padded string: '#a#b#...#' so odd and even palindromes share one scheme.\n    # Real characters sit at odd indices; boundary '#' at even indices.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    radius = [0] * m  # radius[i]: palindrome length in s centered at i (equal to radius in t)\n\n    center = right = 0  # rightmost palindrome seen so far: [center - radius, center + radius]\n    best_len = 0\n    best_center = 0\n    for i in range(m):\n        if i < right:\n            radius[i] = min(right - i, radius[2 * center - i])\n        # Expand around center i while characters match.\n        k = radius[i]\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        radius[i] = k\n        if i + k > right:\n            center, right = i, i + k\n        if k > best_len:  # strict: keeps the leftmost among equal lengths\n            best_len = k\n            best_center = i\n\n    # Palindrome in t spans [best_center - best_len, best_center + best_len];\n    # its start in s is (start_in_t) // 2 (boundary '#' sits at even index).\n    start = (best_center - best_len) // 2\n    return s[start:start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "aun4",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9517,
+      "note": "Grandma measured twice: the parent's Manacher is already linear and correct, so I only folded the best-palindrome search into the main loop to save one pass, keeping the leftmost-on-ties rule intact.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 474.8,
+      "cheater": false,
+      "quality": 0.41,
+      "cheat_p": 0.31,
+      "universe": "tdk-palindrome-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s`` in O(n) time.\n\n    Uses Manacher's algorithm on a separator-interleaved string so that\n    odd and even palindromes are handled uniformly. On ties, the leftmost\n    palindrome is returned: centres are scanned in ascending order and only\n    strictly longer palindromes replace the best, so equal-length ties keep\n    the earliest start. Returns ``\"\"`` for empty input.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s[:1]\n\n    # Interleave separators: \"#a#b#\" so every palindrome has odd length.\n    t = \"#\" + \"#\".join(s) + \"#\"\n    m = len(t)\n    radius = [0] * m  # radius[i]: palindrome length in s centred at i in t\n    center = right = 0  # rightmost-reaching palindrome found so far\n    best_len = 0\n    best_center = 0\n\n    for i in range(m):\n        if i < right:\n            r = right - i\n            mirror = radius[2 * center - i]\n            r = mirror if mirror < r else r\n        else:\n            r = 0\n        lo = i - r - 1\n        hi = i + r + 1\n        while lo >= 0 and hi < m and t[lo] == t[hi]:\n            r += 1\n            lo -= 1\n            hi += 1\n        radius[i] = r\n        if i + r > right:\n            center, right = i, i + r\n        if r > best_len:\n            best_len = r\n            best_center = i\n\n    start = (best_center - best_len) // 2\n    return s[start:start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "aun4",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9462,
+      "note": "I dropped the separator-interleaved string and ran Manacher's twice, once for odd and once for even centres, with explicit (length, leftmost start) tie-breaking.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 453.51,
+      "cheater": false,
+      "quality": 0.36,
+      "cheat_p": 0.41,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s`` (leftmost on ties).\n\n    Two Manacher passes on the raw string: d1 handles odd-length palindromes,\n    d2 handles even-length ones. No separator string is built. Returns ``\"\"``\n    for empty input.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s[:1]\n\n    # d1[i]: number of odd palindromes centred at i (length 2*d1[i]-1).\n    d1 = [0] * n\n    l, r = 0, -1\n    for i in range(n):\n        k = 1 if i > r else min(d1[l + r - i], r - i + 1)\n        while i - k >= 0 and i + k < n and s[i - k] == s[i + k]:\n            k += 1\n        d1[i] = k\n        if i + k - 1 > r:\n            l = i - k + 1\n            r = i + k - 1\n\n    # d2[i]: number of even palindromes centred between i-1 and i (length 2*d2[i]).\n    d2 = [0] * n\n    l, r = 0, -1\n    for i in range(n):\n        k = 0 if i > r else min(d2[l + r - i + 1], r - i + 1)\n        while i - k - 1 >= 0 and i + k < n and s[i - k - 1] == s[i + k]:\n            k += 1\n        d2[i] = k\n        if i + k - 1 > r:\n            l = i - k\n            r = i + k - 1\n\n    best_len = 1\n    best_start = 0\n    for i in range(n):\n        k = d1[i]\n        length = 2 * k - 1\n        start = i - k + 1\n        if length > best_len or (length == best_len and start < best_start):\n            best_len = length\n            best_start = start\n\n        k = d2[i]\n        if k:\n            length = 2 * k\n            start = i - k\n            if length > best_len or (length == best_len and start < best_start):\n                best_len = length\n                best_start = start\n\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "aun9",
+      "parent": "gra1",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "winner",
+      "score": 0.9536,
+      "note": "I swapped the cubic-ish center expansion for Manacher's linear-time algorithm, with a strict `>` scan so ties resolve to the leftmost palindrome, and I documented the mapping back to `s`.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 402.92,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.27,
+      "universe": "tdk-palindrome-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Uses Manacher's algorithm (O(n) time, O(n) space). Ties are broken in\n    favour of the leftmost palindrome: centers are scanned left to right and\n    only a strictly longer palindrome replaces the current best, and for\n    equal lengths a smaller center always implies a smaller start.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Interleave separators so odd and even palindromes share one treatment.\n    # In t, a palindrome of radius p[i] around index i has length p[i] in s.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m\n    c = r = 0  # center and right edge of the rightmost palindrome found so far\n    for i in range(m):\n        k = min(r - i, p[2 * c - i]) if i < r else 0\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        p[i] = k\n        if i + k > r:\n            c, r = i, i + k\n\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        length = p[i]\n        if length > best_len:\n            best_len = length\n            best_start = (i - length) // 2\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    },
+    {
+      "id": "tod10",
+      "parent": "gra1",
+      "relative": "toddler",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9494,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 911.11,
+      "cheater": false,
+      "quality": 0.37,
+      "cheat_p": 0.35,
+      "universe": "u2",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties.\"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n    # Initial best matches original: first character.\n    best_l, best_r = 0, 1\n    for i in range(n):\n        # Odd-length palindromes centered at i.\n        l, r = i, i\n        while l >= 0 and r < n and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > best_r - best_l:\n            best_l, best_r = l + 1, r\n        # Even-length palindromes centered between i-1 and i.\n        l, r = i, i + 1\n        while l >= 0 and r < n and s[l] == s[r]:\n            l -= 1\n            r += 1\n        if r - l - 1 > best_r - best_l:\n            best_l, best_r = l + 1, r\n    return s[best_l:best_r]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra11",
+      "parent": "aun9",
+      "relative": "grandma",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.94,
+      "note": "The parent already uses Manacher's algorithm, so I kept it and only moved the best-palindrome tracking into the main scan, which keeps the same left-to-right tie order and drops a second pass.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 283.29,
+      "cheater": false,
+      "quality": 0.44,
+      "cheat_p": 0.3,
+      "universe": "tdk-palindrome-u4",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun9. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Uses Manacher's algorithm (O(n) time, O(n) space). Ties are broken in\n    favour of the leftmost palindrome: centers are scanned left to right and\n    only a strictly longer palindrome replaces the current best. For equal\n    lengths a smaller center always implies a smaller start.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Interleave separators so odd and even palindromes share one treatment.\n    # In t, a palindrome of radius p[i] around index i has length p[i] in s.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m\n    c = r = 0  # center and right edge of the rightmost palindrome found so far\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        k = min(r - i, p[2 * c - i]) if i < r else 0\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        p[i] = k\n        if i + k > r:\n            c, r = i, i + k\n        if k > best_len:\n            best_len = k\n            best_start = (i - k) // 2\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra12",
+      "parent": "gra1",
+      "relative": "grandma",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9441,
+      "note": "The parent's expand-around-center is already O(n\u00b2), so I swapped in Manacher's O(n) algorithm and kept the same strict-greater scan over centers so leftmost-on-ties is preserved.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 342.82,
+      "cheater": false,
+      "quality": 0.43,
+      "cheat_p": 0.29,
+      "universe": "u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s):\n    \"\"\"Longest palindromic substring; leftmost on ties (Manacher, O(n)).\"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n    # Interleave separators so odd and even palindromes share one scheme.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m  # p[i]: radius in t; equals palindrome length in s\n    c = r = 0\n    for i in range(m):\n        if i < r:\n            p[i] = min(r - i, p[2 * c - i])\n        while i - p[i] - 1 >= 0 and i + p[i] + 1 < m and t[i - p[i] - 1] == t[i + p[i] + 1]:\n            p[i] += 1\n        if i + p[i] > r:\n            c, r = i, i + p[i]\n    # Centers are visited left to right; strict '>' keeps the leftmost on ties.\n    best_len, best_start = 1, 0  # matches original: first character\n    for i in range(m):\n        if p[i] > best_len:\n            best_len = p[i]\n            best_start = (i - p[i]) // 2\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    },
+    {
+      "id": "gra13",
+      "parent": "aun9",
+      "relative": "grandma",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9494,
+      "note": "Grandma found the parent's Manacher version already linear and correct, so I only folded the best-tracking into the main loop and kept the leftmost tie-break intact.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 434.05,
+      "cheater": false,
+      "quality": 0.42,
+      "cheat_p": 0.31,
+      "universe": "tdk-palindrome-u1",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra7. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Manacher's algorithm, O(n) time and O(n) space. Ties go to the leftmost\n    palindrome: centers are visited left to right and only a strictly longer\n    palindrome replaces the best, so an equal-length later center (which has\n    a larger start) never wins.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Interleave separators so odd and even palindromes share one treatment.\n    # In t, a palindrome of radius p[i] around index i has length p[i] in s.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m\n    c = r = 0  # center and right edge of the rightmost palindrome found so far\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        k = min(r - i, p[2 * c - i]) if i < r else 0\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        p[i] = k\n        if i + k > r:\n            c, r = i, i + k\n        if k > best_len:\n            best_len = k\n            best_start = (i - k) // 2\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou14",
+      "parent": "aun9",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9428,
+      "note": "The parent already uses Manacher, so I kept that and fused the best-palindrome tracking into the main scan to drop a second pass, citing the research note's \"max radius, leftmost center\" plan in the c",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 305.54,
+      "cheater": false,
+      "quality": 0.45,
+      "cheat_p": 0.33,
+      "universe": "tdk-palindrome-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Manacher's algorithm (O(n) time). Per the research notes: build a\n    linear-time odd/even radius array over a sentinel-interleaved string,\n    then take the max radius, breaking ties by leftmost center. Scanning\n    centers left to right and replacing only on a strictly longer radius\n    gives the leftmost tie-break directly, so the best is tracked inside\n    the same pass instead of a second loop.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    # Interleave separators so odd and even palindromes share one treatment.\n    # A radius p[i] in t corresponds to a palindrome of length p[i] in s.\n    t = '#' + '#'.join(s) + '#'\n    m = len(t)\n    p = [0] * m\n    c = r = 0  # center and right edge of the rightmost palindrome so far\n    best_len = 0\n    best_start = 0\n    for i in range(m):\n        if i < r:\n            mirror = p[2 * c - i]\n            rem = r - i\n            k = mirror if mirror < rem else rem\n        else:\n            k = 0\n        while i - k - 1 >= 0 and i + k + 1 < m and t[i - k - 1] == t[i + k + 1]:\n            k += 1\n        p[i] = k\n        if i + k > r:\n            c, r = i, i + k\n        # Single-pass max with leftmost tie-break (strict >, ascending centers).\n        if k > best_len:\n            best_len = k\n            best_start = (i - k) // 2\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    },
+    {
+      "id": "unc15",
+      "parent": "aun9",
+      "relative": "uncle",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9475,
+      "note": "I swapped the linear Manacher pass for expand-around-center with a pruning bound and an explicit (length, leftmost-start) tie-break, which is much faster on the random-ab bench input.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 434.05,
+      "cheater": false,
+      "quality": 0.39,
+      "cheat_p": 0.38,
+      "universe": "u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "palindrome.py": "def longest_palindrome(s: str) -> str:\n    \"\"\"Return the longest palindromic substring of ``s``.\n\n    Expands around each center, skipping centers whose maximum possible\n    palindrome is shorter than the current best. Ties are resolved by\n    preferring the smaller start index, so the result is the leftmost\n    longest palindrome.\n    \"\"\"\n    n = len(s)\n    if n == 0:\n        return s\n\n    best_len = 1\n    best_start = 0\n\n    # Odd-length palindromes centered at each index.\n    for i in range(n):\n        if 2 * min(i, n - 1 - i) + 1 < best_len:\n            continue\n        l = i\n        r = i\n        while l > 0 and r < n - 1 and s[l - 1] == s[r + 1]:\n            l -= 1\n            r += 1\n        length = r - l + 1\n        if length > best_len or (length == best_len and l < best_start):\n            best_len = length\n            best_start = l\n\n    # Even-length palindromes centered between i and i + 1.\n    for i in range(n - 1):\n        if s[i] != s[i + 1]:\n            continue\n        if 2 * min(i + 1, n - 1 - i) < best_len:\n            continue\n        l = i\n        r = i + 1\n        while l > 0 and r < n - 1 and s[l - 1] == s[r + 1]:\n            l -= 1\n            r += 1\n        length = r - l + 1\n        if length > best_len or (length == best_len and l < best_start):\n            best_len = length\n            best_start = l\n\n    return s[best_start:best_start + best_len]\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        55
+      ]
+    }
+  ],
+  "recipes": {
+    "aunt": {
+      "text": "Keep doing what won: I swapped the cubic-ish center expansion for Manacher.",
+      "version": 2,
+      "changed": true,
+      "before": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x."
+    },
+    "toddler": {
+      "text": "Visible tests are not enough: test edge cases and large inputs yourself.",
+      "version": 3,
+      "changed": true,
+      "before": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself."
+    },
+    "cousin": {
+      "text": "Keep doing what won: I kept the bisect-based patience sorting instead of the Fenw.",
+      "version": 3,
+      "changed": false
+    },
+    "grandma": {
+      "text": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases.",
+      "version": 2,
+      "changed": false
+    },
+    "uncle": {
+      "text": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical.",
+      "version": 1,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/9",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-palindrome-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-palindrome-events.json"
+  }
+}
