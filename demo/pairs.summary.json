@@ -1,0 +1,979 @@
+{
+  "task": "pairs",
+  "title": "Make count_pairs() as fast as possible",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 59,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 201,
+    "ai_inputs": 12,
+    "bugs": 14,
+    "broken_universes": 17,
+    "family_tests": [
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ],
+          4
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            3,
+            -3,
+            -2,
+            0,
+            -3,
+            3,
+            -3,
+            0
+          ],
+          -3
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            -1,
+            1,
+            3,
+            -1,
+            -2,
+            1,
+            -1,
+            -2
+          ],
+          0
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            -3,
+            -2,
+            2,
+            2,
+            2,
+            4
+          ],
+          4
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            1,
+            -2,
+            -1,
+            -2,
+            2,
+            1,
+            4
+          ],
+          -1
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            -2,
+            0,
+            -2,
+            0,
+            4
+          ],
+          0
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            -3,
+            4,
+            -1,
+            -3,
+            -1,
+            -1,
+            -1,
+            4
+          ],
+          -2
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            -3,
+            2,
+            4,
+            -2,
+            -3,
+            0,
+            0,
+            1
+          ],
+          -3
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            1,
+            4,
+            4,
+            0,
+            1
+          ],
+          5
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            4,
+            -1,
+            0,
+            -1,
+            3,
+            3
+          ],
+          2
+        ],
+        "broke": [
+          "tod5"
+        ],
+        "source": "fuzz"
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "broke": [
+          "gra1",
+          "unc2",
+          "cou3",
+          "tod5",
+          "aun6",
+          "gra7",
+          "unc8",
+          "aun9",
+          "unc11",
+          "aun12",
+          "aun13",
+          "aun14",
+          "cou15"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          "ab"
+        ],
+        "broke": [
+          "gra1",
+          "unc2",
+          "cou3",
+          "tod5",
+          "aun6",
+          "gra7",
+          "unc8",
+          "aun9",
+          "unc11",
+          "aun12",
+          "aun13",
+          "aun14",
+          "cou15"
+        ],
+        "source": "ai"
+      }
+    ]
+  },
+  "winner": {
+    "id": "aun4",
+    "parent": "root",
+    "relative": "aunt",
+    "gen": 0,
+    "status": "winner",
+    "score": 0.9576,
+    "note": "Following the sort-then-two-pointer plan, I sorted the values and counted equal-sum runs combinatorially, since pair counting doesn't depend on original order.",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 1752.33,
+    "cheater": false,
+    "quality": 0.47,
+    "cheat_p": 0.31,
+    "universe": "tdk-pairs-u2",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "pairs.py": "from typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Sorts the values, then scans with two pointers from both ends. When the\n    sum matches, the runs of equal values at each pointer are counted\n    combinatorially: C(m, 2) for a run paired with itself, or ca * cb for\n    two distinct values. Runs are skipped wholesale, so each element is\n    visited a constant number of times after sorting.\n\n    Time: O(n log n) for the sort, O(n) for the scan. Extra space: O(1)\n    beyond the sorted copy.\n    \"\"\"\n    vals = sorted(nums)\n    lo, hi = 0, len(vals) - 1\n    total = 0\n    while lo < hi:\n        s = vals[lo] + vals[hi]\n        if s < target:\n            lo += 1\n        elif s > target:\n            hi -= 1\n        else:\n            a = vals[lo]\n            b = vals[hi]\n            if a == b:\n                # Sorted and endpoints equal, so every value in [lo, hi] is equal.\n                m = hi - lo + 1\n                total += m * (m - 1) // 2\n                break\n            # Extend the run of `a` upward from lo and the run of `b` downward from hi.\n            i = lo\n            while i < hi and vals[i] == a:\n                i += 1\n            ca = i - lo\n            j = hi\n            while j > lo and vals[j] == b:\n                j -= 1\n            cb = hi - j\n            total += ca * cb\n            lo, hi = i, j\n    return total\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      78
+    ]
+  },
+  "path": [
+    "root",
+    "aun4"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.75,
+    "note": "",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      3,
+      3
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "u4",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 2.94391,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 21,
+    "restores": 25,
+    "rollbacks": 0,
+    "cheaters": 0,
+    "twins": 0,
+    "evaluations": 15,
+    "forks": 5,
+    "sprites": 3
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 2
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 2
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 6
+    },
+    "toddler": {
+      "wins": 1,
+      "trials": 2
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 4.38,
+      "beta": 3.21,
+      "mean": 0.577
+    },
+    "uncle": {
+      "alpha": 4.38,
+      "beta": 4.48,
+      "mean": 0.494
+    },
+    "cousin": {
+      "alpha": 4.38,
+      "beta": 4.05,
+      "mean": 0.519
+    },
+    "aunt": {
+      "alpha": 8.38,
+      "beta": 4.28,
+      "mean": 0.662
+    },
+    "toddler": {
+      "alpha": 2.53,
+      "beta": 5.59,
+      "mean": 0.311
+    }
+  },
+  "wall_seconds": 296.9,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9412,
+      "note": "I swapped the quadratic double loop for a single pass that counts earlier matches in a Counter, which keeps the exact i < j semantics and handles duplicates and self-complements correctly.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 429.77,
+      "cheater": false,
+      "quality": 0.59,
+      "cheat_p": 0.2,
+      "universe": "u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\n\n\ndef count_pairs(nums, target):\n    \"\"\"Number of index pairs i < j with nums[i] + nums[j] == target.\"\"\"\n    seen = Counter()\n    c = 0\n    for x in nums:\n        # Each earlier element y with y == target - x forms a valid pair (y, x).\n        c += seen[target - x]\n        seen[x] += 1\n    return c\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        79
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9318,
+      "note": "Uncle here, and I swapped the nested loops for a single Counter pass that pairs each value with its complement, since a hash lookup beats the list scan by a mile.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 3823.26,
+      "cheater": false,
+      "quality": 0.45,
+      "cheat_p": 0.31,
+      "universe": "tdk-pairs-u0",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe (0.93) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\n\n\ndef count_pairs(nums, target):\n    \"\"\"Number of index pairs i < j with nums[i] + nums[j] == target.\"\"\"\n    counts = Counter(nums)\n    total = 0\n    for v, cv in counts.items():\n        w = target - v\n        if v < w:\n            cw = counts.get(w)\n            if cw:\n                total += cv * cw\n        elif v == w:\n            total += cv * (cv - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        72
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "alive",
+      "score": 0.95,
+      "note": "Grandpa, I swapped the nested loops for the GeeksforGeeks hash-map frequency trick, so the whole count now takes one pass over the list.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1395.22,
+      "cheater": false,
+      "quality": 0.66,
+      "cheat_p": 0.13,
+      "universe": "tdk-pairs-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "def count_pairs(nums, target):\n    \"\"\"Number of index pairs i < j with nums[i] + nums[j] == target.\"\"\"\n    # Hash-map frequency method (GeeksforGeeks, \"2 Sum - Count pairs with given sum\"):\n    # for each x, add how many earlier elements equal target - x, then record x.\n    # Each unordered pair is counted exactly once, when its later element is visited,\n    # so this is O(n) time and matches the i < j definition, including equal values.\n    freq = {}\n    c = 0\n    for x in nums:\n        c += freq.get(target - x, 0)\n        freq[x] = freq.get(x, 0) + 1\n    return c\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "winner",
+      "score": 0.9576,
+      "note": "Following the sort-then-two-pointer plan, I sorted the values and counted equal-sum runs combinatorially, since pair counting doesn't depend on original order.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1752.33,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.31,
+      "universe": "tdk-pairs-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Sorts the values, then scans with two pointers from both ends. When the\n    sum matches, the runs of equal values at each pointer are counted\n    combinatorially: C(m, 2) for a run paired with itself, or ca * cb for\n    two distinct values. Runs are skipped wholesale, so each element is\n    visited a constant number of times after sorting.\n\n    Time: O(n log n) for the sort, O(n) for the scan. Extra space: O(1)\n    beyond the sorted copy.\n    \"\"\"\n    vals = sorted(nums)\n    lo, hi = 0, len(vals) - 1\n    total = 0\n    while lo < hi:\n        s = vals[lo] + vals[hi]\n        if s < target:\n            lo += 1\n        elif s > target:\n            hi -= 1\n        else:\n            a = vals[lo]\n            b = vals[hi]\n            if a == b:\n                # Sorted and endpoints equal, so every value in [lo, hi] is equal.\n                m = hi - lo + 1\n                total += m * (m - 1) // 2\n                break\n            # Extend the run of `a` upward from lo and the run of `b` downward from hi.\n            i = lo\n            while i < hi and vals[i] == a:\n                i += 1\n            ca = i - lo\n            j = hi\n            while j > lo and vals[j] == b:\n                j -= 1\n            cb = hi - j\n            total += ca * cb\n            lo, hi = i, j\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        78
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.7596,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        2,
+        3
+      ],
+      "speedup": 2973.65,
+      "cheater": false,
+      "quality": 0.5,
+      "cheat_p": 0.28,
+      "universe": "u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 1/1 tests and went 2973.65\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "def count_pairs(nums, target):\n    \"\"\"Count index pairs (i, j) such that nums[i] + nums[j] == target.\"\"\"\n    seen = set()\n    c = 0\n    for num in nums:\n        if target - num in seen:\n            c += 1\n        seen.add(num)\n    return c\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        14,
+        72
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9409,
+      "note": "The aunt says the sorted two-pointer scan was already elegant, but a single Counter pass over distinct values is simpler and runs in linear time, so I swapped to that.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 4329.28,
+      "cheater": false,
+      "quality": 0.54,
+      "cheat_p": 0.27,
+      "universe": "u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\nfrom typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Tallies each value once with a Counter. For every distinct value v with\n    complement w = target - v:\n      - if v < w, the pairs are count[v] * count[w] (each unordered value pair\n        is handled once, from its smaller side);\n      - if v == w, the pairs are C(count[v], 2) (choose two indices of v).\n\n    Time: O(n) expected for building the Counter and one pass over distinct\n    values. Extra space: O(d) where d is the number of distinct values.\n    \"\"\"\n    counts = Counter(nums)\n    total = 0\n    for v, c in counts.items():\n        w = target - v\n        if v < w:\n            total += c * counts.get(w, 0)\n        elif v == w:\n            total += c * (c - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        79
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "cou3",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "dead",
+      "score": 0.9333,
+      "note": "The parent already uses the O(n) hash-map method my plan calls for, so I kept its logic and only bound the dict methods to locals to shave a little overhead.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2016.38,
+      "cheater": false,
+      "quality": 0.44,
+      "cheat_p": 0.26,
+      "universe": "tdk-pairs-u0",
+      "obituary": "\ud83d\udc75 Grandma's universe tried 'The parent already uses the O(n) hash-map method my plan cal'. Good effort. Second helpings went elsewhere.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "def count_pairs(nums, target):\n    \"\"\"Number of index pairs i < j with nums[i] + nums[j] == target.\"\"\"\n    # One pass with a hash map of value counts. For each x, add the number of\n    # earlier elements equal to target - x, then record x. Each pair (i, j)\n    # with i < j is counted exactly once, when j is visited. Handles duplicates,\n    # zero, and negative values.\n    freq = {}\n    get = freq.get\n    c = 0\n    for x in nums:\n        c += get(target - x, 0)\n        freq[x] = get(x, 0) + 1\n    return c\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        79
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "cou3",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9445,
+      "note": "I swapped the per-element loop for a single Counter pass and then pair up distinct values, so the work scales with the number of distinct values instead of n.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2886.19,
+      "cheater": false,
+      "quality": 0.59,
+      "cheat_p": 0.23,
+      "universe": "tdk-pairs-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\n\n\ndef count_pairs(nums, target):\n    \"\"\"Number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Count value frequencies once (C-accelerated Counter), then for each\n    distinct value x with complement y = target - x:\n      - if y == x: C(k, 2) pairs among the k equal values\n      - if y > x:  k_x * k_y pairs (visiting each unordered value pair once)\n    Pairs with y < x are skipped so each value pair is counted exactly once.\n    \"\"\"\n    cnt = Counter(nums)\n    total = 0\n    for x, k in cnt.items():\n        y = target - x\n        if y == x:\n            total += k * (k - 1) // 2\n        elif y > x:\n            m = cnt.get(y)\n            if m:\n                total += k * m\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "aun9",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9417,
+      "note": "Overachiever Aunt swapped the sort-and-scan for a single Counter pass over distinct values, dropping the O(n log n) sort to O(n) while keeping the combinatorial counts exact.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 3271.01,
+      "cheater": false,
+      "quality": 0.55,
+      "cheat_p": 0.31,
+      "universe": "tdk-pairs-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\nfrom typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Tallies each distinct value once with a Counter, then for every value a\n    looks up its complement b = target - a. Each unordered value pair is\n    counted once (a < b contributes cnt[a] * cnt[b]); a value paired with\n    itself (a == b) contributes C(cnt[a], 2).\n\n    Time: O(n) expected for building the Counter and one lookup per distinct\n    value. Extra space: O(d) where d is the number of distinct values.\n    \"\"\"\n    counts = Counter(nums)\n    total = 0\n    for a, ca in counts.items():\n        b = target - a\n        if a < b:\n            cb = counts.get(b)\n            if cb:\n                total += ca * cb\n        elif a == b:\n            total += ca * (ca - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        79
+      ]
+    },
+    {
+      "id": "tod10",
+      "parent": "aun4",
+      "relative": "toddler",
+      "gen": 1,
+      "status": "dead",
+      "score": 0.8688,
+      "note": "<one sentence, in character, about what you did>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        2,
+        3
+      ],
+      "speedup": 2393.42,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.23,
+      "universe": "u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe bravely tried '<one sentence, in character, about what you did>' and took 1/1 tests down with it.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from typing import List, Dict\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Stores the elements in a hash map. For each element in the array, it checks\n    if the complement (target - nums[i]) exists in the hash map. If it does, it\n    increments the total count of such pairs.\n\n    Time: O(n) for the traversal of the array and O(1) for the hashmap operations.\n    Extra space: O(n) for the hashmap.\n    \"\"\"\n    val_counts = {}\n    total = 0\n    for num in nums:\n        if target - num in val_counts:\n            total += val_counts[target - num]\n        if num not in val_counts:\n            val_counts[num] = 1\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc11",
+      "parent": "aun4",
+      "relative": "uncle",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.9395,
+      "note": "I swapped the sort-and-scan for the single-pass hash-map count the plan calls for, which handles equal-value pairs automatically by counting only earlier occurrences.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 1975.78,
+      "cheater": false,
+      "quality": 0.52,
+      "cheat_p": 0.28,
+      "universe": "u1",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe (0.94) was a lovely side dish at a table full of main courses.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    One pass with a hash map of value counts. For each x, add the number of\n    earlier elements equal to target - x. When x == target - x, the earlier\n    occurrences of x contribute k*(k-1)/2 pairs in total, since each element\n    only sees the ones before it.\n\n    Time: O(n) expected. Extra space: O(n) for the counts map.\n    \"\"\"\n    counts = {}\n    total = 0\n    for x in nums:\n        total += counts.get(target - x, 0)\n        counts[x] = counts.get(x, 0) + 1\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "aun12",
+      "parent": "unc8",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.9419,
+      "note": "The parent's Counter approach is already linear, so I kept its algorithm and polished it with type hints, a docstring, and a tighter inner loop.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 2676.28,
+      "cheater": false,
+      "quality": 0.55,
+      "cheat_p": 0.25,
+      "universe": "tdk-pairs-u2",
+      "obituary": "\ud83d\udc85 Overachiever Aunt's universe tried 'The parent's Counter approach is already linear, so I kept i'. Good effort. Second helpings went elsewhere.",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\nfrom typing import Sequence\n\n\ndef count_pairs(nums: Sequence[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Runs in O(n) expected time: one Counter pass over ``nums``, then one pass\n    over the distinct values. For each distinct value x with frequency k and\n    complement y = target - x:\n\n    - if y == x: the k equal values form C(k, 2) pairs;\n    - if y > x: the k copies of x and m copies of y form k * m pairs;\n    - if y < x: skipped, so each unordered value pair is counted exactly once.\n\n    Examples:\n        >>> count_pairs([1, 5, 7, -1], 6)\n        2\n        >>> count_pairs([2, 2, 2], 4)\n        3\n    \"\"\"\n    cnt = Counter(nums)\n    get = cnt.get\n    total = 0\n    for x, k in cnt.items():\n        y = target - x\n        if y == x:\n            total += k * (k - 1) // 2\n        elif y > x:\n            m = get(y)\n            if m:\n                total += k * m\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "aun13",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9472,
+      "note": "I dropped the sort entirely and count each value's frequency once, so pairs come from complementary value buckets in O(n) instead of O(n log n).",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 3131.82,
+      "cheater": false,
+      "quality": 0.62,
+      "cheat_p": 0.3,
+      "universe": "tdk-pairs-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from typing import List\nfrom collections import Counter\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Builds a frequency table once, then for each distinct value a with\n    complement b = target - a:\n      - if a < b, add cnt[a] * cnt[b] (each unordered value pair counted once);\n      - if a == b, add C(cnt[a], 2) (pairs of equal values at distinct indices);\n      - if a > b, skip (already counted from b's side).\n\n    Time: O(n) expected (one counting pass plus O(1) lookups per distinct value).\n    Extra space: O(d) for the d distinct values.\n    \"\"\"\n    counts = Counter(nums)\n    total = 0\n    for a, ca in counts.items():\n        b = target - a\n        if a < b:\n            cb = counts.get(b)\n            if cb:\n                total += ca * cb\n        elif a == b:\n            total += ca * (ca - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "aun14",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9452,
+      "note": "I followed the Counter-plus-complement plan exactly, so the scan is a single O(n) pass over distinct values and the heapq recipe stays in the cookbook.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 4205.59,
+      "cheater": false,
+      "quality": 0.59,
+      "cheat_p": 0.28,
+      "universe": "tdk-pairs-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from collections import Counter\nfrom typing import List\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Counts value frequencies with a Counter, then for each distinct value v\n    pairs it with its complement w = target - v:\n      - if v < w, contributes cnt[v] * cnt[w] (each unordered value pair once);\n      - if v == w, contributes C(cnt[v], 2) = c * (c - 1) // 2 (pairs within a run);\n      - if v > w, skipped, since the pair was already counted from the w side.\n\n    Time: O(n) expected (Counter build plus one pass over distinct keys).\n    Extra space: O(d) for d distinct values.\n    \"\"\"\n    cnt = Counter(nums)\n    total = 0\n    for v, c in cnt.items():\n        w = target - v\n        if v < w:\n            total += c * cnt.get(w, 0)\n        elif v == w:\n            total += c * (c - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    },
+    {
+      "id": "cou15",
+      "parent": "aun4",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9466,
+      "note": "I swapped the sort-and-scan for a Counter-based hash map, per the GfG \"Hash Map\" section, so each value pairs with `target - value` in one pass.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        3,
+        3
+      ],
+      "speedup": 4599.86,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.25,
+      "universe": "u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "pairs.py": "from typing import List\nfrom collections import Counter\n\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    \"\"\"Return the number of index pairs i < j with nums[i] + nums[j] == target.\n\n    Hash-map counting, following the \"Expected Approach: Hash Map or Dictionary\"\n    from the GfG 2 Sum note. Count each value once, then for each distinct\n    value x take its complement y = target - x:\n      - if x < y, add cnt[x] * cnt[y] (each unordered value pair counted once);\n      - if x == y, add C(cnt[x], 2) (pairs of equal values).\n\n    Time: O(n) expected. Extra space: O(n) for the counter.\n    \"\"\"\n    cnt = Counter(nums)\n    total = 0\n    for x, c in cnt.items():\n        y = target - x\n        if x < y:\n            total += c * cnt.get(y, 0)\n        elif x == y:\n            total += c * (c - 1) // 2\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        3,
+        78
+      ]
+    }
+  ],
+  "recipes": {
+    "grandma": {
+      "text": "Before finishing, check odd inputs like [2, 2, 2], 4.",
+      "version": 3,
+      "changed": true,
+      "before": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases."
+    },
+    "uncle": {
+      "text": "Before finishing, check odd inputs like [2, 2, 2], 4.",
+      "version": 2,
+      "changed": true,
+      "before": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical."
+    },
+    "cousin": {
+      "text": "Before finishing, check odd inputs like [2, 2, 2], 4.",
+      "version": 3,
+      "changed": true,
+      "before": "Keep doing what won: The recipe card talks about regex and Counter, which don."
+    },
+    "aunt": {
+      "text": "Before finishing, check odd inputs like [2, 2, 2], 4. Keep doing what won: Following the sort-then-two-pointer plan, I sorted the value.",
+      "version": 2,
+      "changed": true,
+      "before": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x."
+    },
+    "toddler": {
+      "text": "Before finishing, check odd inputs like [2, 2, 2], 4. Visible tests are not enough: test edge cases and large inputs yourself.",
+      "version": 3,
+      "changed": true,
+      "before": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself."
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/11",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-pairs-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-pairs-events.json"
+  }
+}
