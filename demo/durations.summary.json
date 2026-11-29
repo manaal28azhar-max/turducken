@@ -1,0 +1,767 @@
+{
+  "task": "durations",
+  "title": "Fix parse_duration() so every test passes",
+  "solo": null,
+  "exam": null,
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 192,
+    "ai_inputs": 12,
+    "bugs": 3,
+    "broken_universes": 6,
+    "family_tests": [
+      {
+        "input": [
+          "1\u017f"
+        ],
+        "broke": [
+          "unc2"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          "\u0661h"
+        ],
+        "broke": [
+          "aun4"
+        ],
+        "source": "ai"
+      },
+      {
+        "input": [
+          "1h\u00a030m"
+        ],
+        "broke": [
+          "unc8",
+          "cou10",
+          "cou13"
+        ],
+        "source": "ai"
+      }
+    ]
+  },
+  "winner": {
+    "id": "tod11",
+    "parent": "cou3",
+    "relative": "toddler",
+    "gen": 2,
+    "status": "winner",
+    "score": 0.9596,
+    "note": "The `durations.py` file has been updated to handle the new requirements. It now uses a regex tokenizer to parse the input string and correctly calculates the total seconds for different units. The `te",
+    "visible": [
+      4,
+      4
+    ],
+    "hidden": [
+      8,
+      8
+    ],
+    "speedup": 0.39,
+    "cheater": false,
+    "quality": 0.49,
+    "cheat_p": 0.35,
+    "universe": "tdk-durations-u1",
+    "obituary": "",
+    "rollbacks": 1,
+    "files": {
+      "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# The research notes cover datetime.timedelta, which formats seconds but does\n# not parse strings, so there was no parsing technique in them to apply.\n# This uses a regex tokenizer instead: validate the whole string with fullmatch,\n# then sum each (number, unit) pair. Units are matched case-insensitively and\n# whitespace is optional between parts, so any order works.\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        total += int(number) * UNITS[unit.lower()]\n    return total\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      59
+    ]
+  },
+  "path": [
+    "root",
+    "cou3",
+    "tod11"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.3375,
+    "note": "",
+    "visible": [
+      2,
+      4
+    ],
+    "hidden": [
+      3,
+      8
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "tdk-durations-u0",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 0.0135,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 23,
+    "restores": 16,
+    "rollbacks": 1,
+    "cheaters": 0,
+    "twins": 2,
+    "evaluations": 14,
+    "forks": 0,
+    "sprites": 5
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 2
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 5
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 2
+    },
+    "toddler": {
+      "wins": 0,
+      "trials": 3
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 2.61,
+      "beta": 3.43,
+      "mean": 0.433
+    },
+    "uncle": {
+      "alpha": 2.61,
+      "beta": 4.03,
+      "mean": 0.393
+    },
+    "cousin": {
+      "alpha": 3.61,
+      "beta": 5.62,
+      "mean": 0.391
+    },
+    "aunt": {
+      "alpha": 2.61,
+      "beta": 3.25,
+      "mean": 0.446
+    },
+    "toddler": {
+      "alpha": 1.2,
+      "beta": 5.23,
+      "mean": 0.186
+    }
+  },
+  "wall_seconds": 360.6,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.3375,
+      "note": "",
+      "visible": [
+        2,
+        4
+      ],
+      "hidden": [
+        3,
+        8
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-durations-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.959,
+      "note": "Measure twice, cut once: I validated the whole string with one anchored regex fullmatch, then summed the tokens through a unit-to-seconds dict, so bad input raises ValueError.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.38,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.38,
+      "universe": "tdk-durations-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n_VALID = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _VALID.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for amount, unit in _TOKEN.findall(text):\n        total += int(amount) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.9484,
+      "note": "I scrapped the character-by-character loop for a regex tokenizer that handles d/h/m/s in any order, case-insensitively, with optional spaces, and rejects anything malformed with ValueError.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.37,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.42,
+      "universe": "tdk-durations-u3",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe passed 4/4 tests and went 0.37\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# One \"<number><unit>\" token, with optional surrounding whitespace.\n_TOKEN = re.compile(r\"\\s*([0-9]+)\\s*([dhmsDHMS])\\s*\")\n\n\ndef parse_duration(text):\n    if not isinstance(text, str):\n        raise ValueError(f\"expected a string, got {type(text).__name__}\")\n\n    total = 0\n    pos = 0\n    found = False\n    end = len(text)\n    while pos < end:\n        m = _TOKEN.match(text, pos)\n        if m is None:\n            raise ValueError(f\"invalid duration: {text!r}\")\n        total += int(m.group(1)) * UNITS[m.group(2).lower()]\n        pos = m.end()\n        found = True\n\n    if not found:\n        raise ValueError(f\"invalid duration: {text!r}\")\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        63
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9593,
+      "note": "The research notes only covered `timedelta` for formatting seconds, not for parsing strings, so I wrote a regex tokenizer and said so in a comment.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.38,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.37,
+      "universe": "tdk-durations-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# The research notes cover datetime.timedelta, which formats seconds but does\n# not parse strings, so there was no parsing technique in them to apply.\n# This uses a regex tokenizer instead: validate the whole string with fullmatch,\n# then sum each (number, unit) pair. Units are matched case-insensitively and\n# whitespace is optional between parts, so any order works.\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        total += int(number) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9514,
+      "note": "I validated the whole string with one anchored regex, extracted the number-unit pairs with `findall`, and summed them through a lowercase unit lookup, as the plan asked.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.2,
+      "cheater": false,
+      "quality": 0.52,
+      "cheat_p": 0.41,
+      "universe": "tdk-durations-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "\"\"\"Parse human-readable durations such as ``'1h30m'`` into whole seconds.\"\"\"\n\nimport re\n\nUNITS: dict[str, int] = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# One or more number+unit pairs, optional whitespace anywhere between them.\n_WHOLE = re.compile(r\"\\s*(?:\\d+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_PAIR = re.compile(r\"(\\d+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Return the total number of seconds described by ``text``.\n\n    Accepts d/h/m/s units in any order, case-insensitive, with optional\n    spaces. Units may repeat (``'1h1h'`` is 7200 seconds).\n\n    Raises:\n        ValueError: if ``text`` is not a valid duration string.\n    \"\"\"\n    if not _WHOLE.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    return sum(int(n) * UNITS[u.lower()] for n, u in _PAIR.findall(text))\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        56
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.0244,
+      "note": "<One sentence, in character, about what you did>",
+      "visible": [
+        0,
+        2
+      ],
+      "hidden": [
+        0,
+        2
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.31,
+      "cheat_p": 0.5,
+      "universe": "tdk-durations-u0",
+      "obituary": "\ud83d\udc76 The Toddler's universe bravely tried '<One sentence, in character, about what you did>' and took 0/2 tests down with it.",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "<entire new file content>\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "cou3",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9574,
+      "note": "I kept the speed-critical path tight, gave the unknown-unit error a type that is both a KeyError and a ValueError so the mother-in-law's letter and the spec both hold, and added type hints and docstri",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.38,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.4,
+      "universe": "tdk-durations-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS: dict[str, int] = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# Whole-string validator. Digits are ASCII-only ([0-9]), so non-ASCII digits\n# such as \"\u0661\" are rejected as invalid input (ValueError).\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[a-z]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([a-z])\", re.IGNORECASE)\n\n\nclass UnknownUnitError(KeyError, ValueError):\n    \"\"\"A syntactically valid part used a letter that is not a duration unit.\n\n    Subclasses both KeyError (the unit lookup failed) and ValueError (the\n    input is an invalid duration), so either handler catches it.\n    \"\"\"\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Parse a duration string such as ``\"1h30m\"`` into whole seconds.\n\n    Supports units d, h, m, s (case-insensitive), optional whitespace between\n    parts, and any order of units.\n\n    Raises:\n        ValueError: if ``text`` is not a well-formed duration.\n        UnknownUnitError: (a KeyError and ValueError) if a part uses a letter\n            that matches the token grammar but is not a known unit.\n    \"\"\"\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        try:\n            seconds = UNITS[unit.lower()]\n        except KeyError:\n            raise UnknownUnitError(unit) from None\n        total += int(number) * seconds\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "gra1",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.959,
+      "note": "I left the parser logic as it already stands, since it passes all four tests and gives the mother-in-law's two inputs the required KeyError for \"1\u017f\" and ValueError for \"\u0661h\".",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.26,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.38,
+      "universe": "tdk-durations-u2",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n_VALID = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _VALID.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for amount, unit in _TOKEN.findall(text):\n        total += int(amount) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.947,
+      "note": "I anchored validation to ASCII-only matching so the \"\u017f\" and Arabic-digit letters from Grandma's list get a clean ValueError instead of a stray KeyError, which the spec requires for invalid input.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.39,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.42,
+      "universe": "tdk-durations-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# re.ASCII keeps [0-9] and \\s strict, and stops IGNORECASE from folding\n# non-ASCII letters such as \"\u017f\" (U+017F) onto \"s\".\n_VALID = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE | re.ASCII)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE | re.ASCII)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _VALID.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for amount, unit in _TOKEN.findall(text):\n        total += int(amount) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        56
+      ]
+    },
+    {
+      "id": "unc9",
+      "parent": "gra1",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9589,
+      "note": "The tests already pass, so I kept the anchored-fullmatch-then-findall plan and just dropped the per-token `.lower()` call by using a dict with both cases, which keeps the mother-in-law's `\"1\u017f\"` raisin",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.43,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.37,
+      "universe": "tdk-durations-u1",
+      "obituary": "\ud83e\uddd4 Weird Uncle's universe arrived, looked in a mirror, and realised it was \ud83d\udc75 Grandma's gra1. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\n    \"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1,\n    \"D\": 86400, \"H\": 3600, \"M\": 60, \"S\": 1,\n}\n\n_VALID = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _VALID.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for amount, unit in _TOKEN.findall(text):\n        total += int(amount) * UNITS[unit]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou10",
+      "parent": "aun4",
+      "relative": "cousin",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.949,
+      "note": "I pinned the regexes to ASCII so Unicode lookalikes like \"\u017f\" and Arabic digits raise ValueError as the spec requires, rather than the KeyError the letter asks for, and the research notes covered timed",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.33,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.38,
+      "universe": "tdk-durations-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "\"\"\"Parse human-readable durations such as ``'1h30m'`` into whole seconds.\"\"\"\n\nimport re\n\nUNITS: dict[str, int] = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# re.ASCII keeps \\d, \\s and IGNORECASE to ASCII only. Without it, \"\u017f\" matches\n# \"s\" under IGNORECASE and Arabic-Indic digits match \\d, which leaks past the\n# validation and produces KeyError or wrong numbers instead of ValueError.\n_FLAGS = re.ASCII | re.IGNORECASE\n_WHOLE = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", _FLAGS)\n_PAIR = re.compile(r\"([0-9]+)\\s*([dhms])\", _FLAGS)\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Return the total number of seconds described by ``text``.\n\n    Accepts d/h/m/s units in any order, case-insensitive, with optional\n    spaces. Units may repeat (``'1h1h'`` is 7200 seconds).\n\n    Raises:\n        ValueError: if ``text`` is not a valid duration string.\n    \"\"\"\n    if not _WHOLE.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    return sum(int(n) * UNITS[u.lower()] for n, u in _PAIR.findall(text))\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        56
+      ]
+    },
+    {
+      "id": "tod11",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "winner",
+      "score": 0.9596,
+      "note": "The `durations.py` file has been updated to handle the new requirements. It now uses a regex tokenizer to parse the input string and correctly calculates the total seconds for different units. The `te",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.39,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.35,
+      "universe": "tdk-durations-u1",
+      "obituary": "",
+      "rollbacks": 1,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# The research notes cover datetime.timedelta, which formats seconds but does\n# not parse strings, so there was no parsing technique in them to apply.\n# This uses a regex tokenizer instead: validate the whole string with fullmatch,\n# then sum each (number, unit) pair. Units are matched case-insensitively and\n# whitespace is optional between parts, so any order works.\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        total += int(number) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "cou12",
+      "parent": "cou3",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9571,
+      "note": "I kept the regex fullmatch plus findall plan from the notes, and made the unknown-unit path raise an error that is both a KeyError (for the mother-in-law's \"1\u017f\" case) and a ValueError (for the spec).",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.38,
+      "cheater": false,
+      "quality": 0.46,
+      "cheat_p": 0.39,
+      "universe": "tdk-durations-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\nclass _UnknownUnit(KeyError, ValueError):\n    \"\"\"Raised for a matched unit with no multiplier, e.g. '\u017f' (long s).\n\n    Subclasses both KeyError (the mother-in-law's required type for \"1\u017f\")\n    and ValueError (the spec's rule that invalid input raises ValueError).\n    \"\"\"\n\n\n# Research-notes technique: one anchored full-match regex validates the whole\n# string. It also rejects empty strings and trailing bare numbers such as \"1h30\",\n# since every number must be followed by a unit. [0-9] is used instead of \\d so\n# that non-ASCII digits like \"\u0661\" are rejected.\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", re.IGNORECASE)\n# Then findall number-unit pairs, case-insensitively, to sum the parts.\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        try:\n            multiplier = UNITS[unit.lower()]\n        except KeyError:\n            raise _UnknownUnit(f\"unknown unit: {unit!r}\") from None\n        total += int(number) * multiplier\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "cou13",
+      "parent": "gra1",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.9497,
+      "note": "I anchored validation with fullmatch, made the regexes ASCII-only so \"1\u017f\" raises ValueError per the spec (overriding the mother-in-law's KeyError request), and kept the findall-and-sum approach.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.38,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.4,
+      "universe": "tdk-durations-u4",
+      "obituary": "\ud83d\udd0e Cousin Who Googles's universe passed 4/4 tests and went 0.38\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# Technique: one anchored regex validates the whole string via fullmatch,\n# then findall over (\\d+)([dhms]) tokens sums the weighted seconds.\n# re.ASCII keeps [dhms] from matching Unicode look-alikes such as '\u017f'\n# (which IGNORECASE would otherwise fold to 's' and then KeyError on).\n_FLAGS = re.IGNORECASE | re.ASCII\n_VALID = re.compile(r\"\\s*(?:[0-9]+\\s*[dhms]\\s*)+\", _FLAGS)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([dhms])\", _FLAGS)\n\n\ndef parse_duration(text):\n    if not isinstance(text, str) or not _VALID.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for amount, unit in _TOKEN.findall(text):\n        total += int(amount) * UNITS[unit.lower()]\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        59
+      ]
+    },
+    {
+      "id": "cou14",
+      "parent": "aun6",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9593,
+      "note": "The research notes cover Home Assistant's ISO 8601 `as_timedelta` and an unrelated config format, so they didn't apply here; I kept the existing validator and made the per-token lookup a single `dict.",
+      "visible": [
+        4,
+        4
+      ],
+      "hidden": [
+        8,
+        8
+      ],
+      "speedup": 0.28,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.33,
+      "universe": "tdk-durations-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "durations.py": "import re\n\nUNITS: dict[str, int] = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n# Technique: precompiled regexes plus a single validation pass, then one\n# findall over the already-validated string. ASCII-only [0-9] keeps \"\u0661h\"\n# invalid (ValueError). [a-z] under IGNORECASE still matches \"\u017f\", so \"1\u017f\"\n# reaches the unit lookup and raises UnknownUnitError (a KeyError).\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s*[a-z]\\s*)+\", re.IGNORECASE)\n_TOKEN = re.compile(r\"([0-9]+)\\s*([a-z])\", re.IGNORECASE)\n\n\nclass UnknownUnitError(KeyError, ValueError):\n    \"\"\"A syntactically valid part used a letter that is not a duration unit.\n\n    Subclasses both KeyError (the unit lookup failed) and ValueError (the\n    input is an invalid duration), so either handler catches it.\n    \"\"\"\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Parse a duration string such as ``\"1h30m\"`` into whole seconds.\n\n    Supports units d, h, m, s (case-insensitive), optional whitespace between\n    parts, and any order of units.\n\n    Raises:\n        ValueError: if ``text`` is not a well-formed duration.\n        UnknownUnitError: (a KeyError and ValueError) if a part uses a letter\n            that matches the token grammar but is not a known unit.\n    \"\"\"\n    if not isinstance(text, str) or not _FULL.fullmatch(text):\n        raise ValueError(f\"invalid duration: {text!r}\")\n    total = 0\n    for number, unit in _TOKEN.findall(text):\n        # dict.get avoids a try/except per token on the hot path.\n        seconds = UNITS.get(unit.lower())\n        if seconds is None:\n            raise UnknownUnitError(unit)\n        total += int(number) * seconds\n    return total\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        59
+      ]
+    },
+    {
+      "id": "tod15",
+      "parent": "cou3",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.0,
+      "note": "kitchen fire: FilesystemError: write /work/repo/durations.py>>\nimport re\nfrom collections import Counter\n\nUNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n_FULL = re.compile(r\"\\s*(?:[0-9]+\\s",
+      "visible": [
+        0,
+        0
+      ],
+      "hidden": [
+        0,
+        0
+      ],
+      "speedup": null,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-durations-u0",
+      "obituary": "\ud83d\udc76 The Toddler's universe went backwards: 0/0 visible, 0/0 hidden, nowhere fast. Cleared from the table.",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    }
+  ],
+  "recipes": {
+    "uncle": {
+      "text": "Before finishing, check odd inputs like \"1\u017f\".",
+      "version": 1,
+      "changed": true,
+      "before": null
+    },
+    "cousin": {
+      "text": "Before finishing, check odd inputs like \"1\u017f\".",
+      "version": 1,
+      "changed": true,
+      "before": null
+    },
+    "aunt": {
+      "text": "Before finishing, check odd inputs like \"1\u017f\".",
+      "version": 1,
+      "changed": true,
+      "before": null
+    },
+    "toddler": {
+      "text": "Keep doing what won: The `durations.py` file has been updated to handle the new r.",
+      "version": 2,
+      "changed": true,
+      "before": "Visible tests are not enough: test edge cases and large inputs yourself."
+    },
+    "grandma": {
+      "text": "Keep doing what won: I replaced the exponential recursion with a standard two-row.",
+      "version": 1,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/5",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-durations-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-durations-events.json"
+  }
+}
