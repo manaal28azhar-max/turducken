@@ -56,6 +56,10 @@ def cmd_doctor(a):
                 res = checks[svc]()
                 if isinstance(res, dict) and "_error" in res:
                     raise RuntimeError(res["_error"]["value"])
+                if svc == "apify" and res != "apify":
+                    raise RuntimeError(k.research.last_error or "fell back to offline")
+                if svc == "pinecone" and res[-1] != "pinecone":
+                    raise RuntimeError(getattr(k.memory, "last_error", "") or "recall fell back to local")
                 line += f" ✅ {str(res)[:70]}"
                 ok += 1
             except Exception as e:

@@ -336,8 +336,10 @@ class FamilyMemory:
                 hits = r.json().get("result", {}).get("hits", [])
                 return [{"score": h.get("_score", 0.0), **json.loads(h.get("fields", {}).get("record", "{}"))}
                         for h in hits], "pinecone"
-            except Exception:
-                pass
+            except Exception as e:
+                if "404" in str(e) and "amespace" in str(e):
+                    return [], "pinecone"  # fresh index: nothing remembered yet
+                self.last_error = str(e)
             try:  # classic index query
                 vec = self.embed([task_text], "query")[0]
                 if self.embed_mode == "pinecone":
@@ -345,8 +347,8 @@ class FamilyMemory:
                                       json={"namespace": self.namespace, "vector": vec, "topK": k, "includeMetadata": True})
                     hits = [{"score": m["score"], **json.loads(m["metadata"]["record"])} for m in r.json().get("matches", [])]
                     return hits, "pinecone"
-            except Exception:
-                pass
+            except Exception as e:
+                self.last_error = (getattr(self, "last_error", "") + " | " + str(e)).strip(" |")
         q = _hash_embed(task_text)
         scored = sorted(({"score": cosine(q, e["vec"]), **e["record"]} for e in self.local),
                         key=lambda x: -x["score"])
@@ -363,17 +365,27 @@ class Researcher:
     def __init__(self, route: Route):
         self.http = Http(route) if route.live else None
 
+    last_error = ""
+
     def research(self, query: str, offline_docs: str = "") -> tuple[str, str]:
         if self.http:
-            try:
-                r = self.http.req("POST", f"/v2/acts/{self.ACTOR}/run-sync-get-dataset-items",
-                                  params={"timeout": 90}, json={"query": query, "maxResults": 3})
-                items = r.json()
-                text = "\n\n".join((i.get("markdown") or i.get("text") or "")[:3000] for i in items)
-                if text.strip():
-                    return text[:9000], "apify"
-            except Exception:
-                pass
+            for path in (f"/v2/acts/{self.ACTOR}/run-sync-get-dataset-items",
+                         f"/acts/{self.ACTOR}/run-sync-get-dataset-items"):
+                try:
+                    r = self.http.req("POST", path, params={"timeout": 90},
+                                      json={"query": query, "maxResults": 3})
+                    items = r.json()
+                    if isinstance(items, dict):
+                        items = items.get("items") or items.get("data") or []
+                    text = "\n\n".join((i.get("markdown") or i.get("text") or "")[:3000] for i in items)
+                    if text.strip():
+                        return text[:9000], "apify"
+                    self.last_error = f"apify returned no text ({str(items)[:120]})"
+                    break
+                except Exception as e:
+                    self.last_error = str(e)
+                    if "404" not in str(e):
+                        break
         return offline_docs, "offline"
 
 
