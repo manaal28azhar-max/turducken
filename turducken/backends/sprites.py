@@ -113,10 +113,52 @@ class SpritesBackend(Backend):
         self.client = SpritesClient(token=token)
         self.prefix = prefix
 
+        self.local = None          # overflow kitchen when the account's Sprite quota is full
+        self.full = False
+        self.max = int(os.environ.get("TURDUCKEN_MAX_SPRITES", "0") or 0)
+        self.made = 0
+        self._sweep()
+
+    def _sweep(self) -> None:
+        """Delete Sprites left behind by earlier dinners that crashed (never the kitchen)."""
+        try:
+            for sp in self.client.list_all_sprites():
+                n = getattr(sp, "name", "") or ""
+                if n.startswith("tdk-") and not n.startswith(self.prefix + "-"):
+                    try:
+                        self.client.delete_sprite(n)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    def _overflow(self, name: str) -> Universe:
+        from .local import LocalBackend
+        if self.local is None:
+            self.local = LocalBackend()
+        u = self.local.universe(name)
+        u.kind = "kitchen"
+        return u
+
     def universe(self, name: str) -> Universe:
-        return SpriteUniverse(self.client, f"{self.prefix}-{name}", labels=["turducken"])
+        # The Mother-in-Law only runs a test harness; she sits in the kitchen Sprite
+        # so every paid-for Sprite goes to a relative's universe.
+        if name == "mil" or self.full or (self.max and self.made >= self.max):
+            return self._overflow(name)
+        try:
+            u = SpriteUniverse(self.client, f"{self.prefix}-{name}", labels=["turducken"])
+            u.kind = "sprite"
+            self.made += 1
+            return u
+        except Exception as e:
+            if "402" in str(e) or "trial" in str(e).lower() or "limit" in str(e).lower():
+                self.full = True
+                return self._overflow(name)
+            raise
 
     def close(self) -> None:
+        if self.local is not None:
+            self.local.close()
         try:
             self.client.close()
         except Exception:

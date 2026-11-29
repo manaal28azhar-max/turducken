@@ -285,6 +285,51 @@ class FamilyMemory:
         self.local_path = local_path
         self.local: list[dict] = json.loads(local_path.read_text()) if local_path.exists() else []
         self.embed_mode = "offline"
+        self.field = os.environ.get("TURDUCKEN_PINECONE_FIELD", "chunk_text")
+        self.doc_headers = {**self.index_headers, "X-Pinecone-API-Version": "2026-07"}
+        self.last_error = ""
+
+    # Pinecone 2026-07 indexes with a document schema use the documents API.
+    def _doc_upsert(self, rid: str, text: str, record: dict) -> None:
+        url = f"{self.index_host}/namespaces/{self.namespace}/documents/upsert"
+        try:
+            self.http.req("POST", url, headers=self.doc_headers, json={"documents": [
+                {"_id": rid, self.field: text[:4000], "record": json.dumps(record)}]})
+        except Exception:  # schema may reject undeclared fields: pack the record into the text
+            self.http.req("POST", url, headers=self.doc_headers, json={"documents": [
+                {"_id": rid, self.field: text[:3000] + "\n@@REC@@" + json.dumps(record)}]})
+
+    def _doc_search(self, text: str, k: int) -> list[dict]:
+        url = f"{self.index_host}/namespaces/{self.namespace}/documents/search"
+        last = None
+        for kind in ("embed", "text"):
+            try:
+                r = self.http.req("POST", url, headers=self.doc_headers, json={
+                    "top_k": k, "include_fields": ["*"],
+                    "score_by": [{"type": kind, "fields": [self.field], "query": text[:2000]}]})
+                break
+            except Exception as e:
+                last = e
+                if "amespace" in str(e) and "404" in str(e):
+                    return []
+        else:
+            raise last
+        j = r.json()
+        items = (j.get("matches") or j.get("documents") or j.get("hits")
+                 or (j.get("result") or {}).get("hits") or [])
+        out = []
+        for h in items:
+            doc = {**h, **(h.get("fields") or {}), **(h.get("document") or {})}
+            rec = doc.get("record")
+            body = str(doc.get(self.field, ""))
+            if not rec and "@@REC@@" in body:
+                rec = body.split("@@REC@@", 1)[1]
+            try:
+                rec = json.loads(rec) if isinstance(rec, str) else (rec or {})
+            except Exception:
+                rec = {}
+            out.append({"score": h.get("_score", h.get("score", 0.0)), **rec})
+        return out
 
     def embed(self, texts: list[str], kind: str = "passage") -> list[list[float]]:
         if self.http:
@@ -303,6 +348,12 @@ class FamilyMemory:
         rid = hashlib.sha1((task_text + json.dumps(record, sort_keys=True)).encode()).hexdigest()[:16]
         where = "local"
         if self.http and self.index_host:
+            try:  # 0) document-schema index (Pinecone API 2026-07)
+                self._doc_upsert(rid, task_text, record)
+                where = "pinecone"
+            except Exception as e:
+                self.last_error = str(e)
+        if where == "local" and self.http and self.index_host:
             # 1) integrated index: Pinecone embeds the text itself
             try:
                 line = json.dumps({"_id": rid, "chunk_text": task_text[:4000], "title": record.get("task", ""),
@@ -329,6 +380,10 @@ class FamilyMemory:
 
     def recall(self, task_text: str, k: int = 5) -> tuple[list[dict], str]:
         if self.http and self.index_host:
+            try:  # document-schema index (Pinecone API 2026-07)
+                return self._doc_search(task_text, k), "pinecone"
+            except Exception as e:
+                self.last_error = str(e)
             try:  # integrated index search
                 r = self.http.req("POST", f"{self.index_host}/records/namespaces/{self.namespace}/search",
                                   headers=self.index_headers,
@@ -339,7 +394,7 @@ class FamilyMemory:
             except Exception as e:
                 if "404" in str(e) and "amespace" in str(e):
                     return [], "pinecone"  # fresh index: nothing remembered yet
-                self.last_error = str(e)
+                self.last_error = (self.last_error + " | " + str(e)).strip(" |")
             try:  # classic index query
                 vec = self.embed([task_text], "query")[0]
                 if self.embed_mode == "pinecone":
@@ -364,29 +419,67 @@ class Researcher:
 
     def __init__(self, route: Route):
         self.http = Http(route) if route.live else None
+        tok = os.environ.get("APIFY_TOKEN")
+        self.direct = (Http(Route("apify", "direct", "https://api.apify.com",
+                                  {"Authorization": "Bearer " + tok}))
+                       if tok and route.mode != "direct" else None)
 
     last_error = ""
 
     def research(self, query: str, offline_docs: str = "") -> tuple[str, str]:
-        if self.http:
-            for path in (f"/v2/acts/{self.ACTOR}/run-sync-get-dataset-items",
-                         f"/acts/{self.ACTOR}/run-sync-get-dataset-items"):
-                try:
-                    r = self.http.req("POST", path, params={"timeout": 90},
-                                      json={"query": query, "maxResults": 3})
-                    items = r.json()
-                    if isinstance(items, dict):
-                        items = items.get("items") or items.get("data") or []
-                    text = "\n\n".join((i.get("markdown") or i.get("text") or "")[:3000] for i in items)
-                    if text.strip():
-                        return text[:9000], "apify"
-                    self.last_error = f"apify returned no text ({str(items)[:120]})"
-                    break
-                except Exception as e:
-                    self.last_error = str(e)
-                    if "404" not in str(e):
+        if not self.http:
+            return offline_docs, "offline"
+        res = self._research(self.http, query)
+        if res is None and self.direct:
+            gw_err = self.last_error
+            res = self._research(self.direct, query)
+            if res is None:
+                self.last_error = gw_err + " || direct: " + self.last_error
+        return (res, "apify") if res else (offline_docs, "offline")
+
+    def _research(self, http, query: str):
+        body = {"query": query, "maxResults": 3}
+        errors = []
+
+        def text_of(items):
+            if isinstance(items, dict):
+                items = items.get("items") or items.get("data") or []
+            return "\n\n".join((i.get("markdown") or i.get("text") or "")[:3000]
+                                for i in items if isinstance(i, dict))
+
+        for v in ("/v2", ""):
+            # 1) one-shot synchronous run
+            try:
+                r = http.req("POST", f"{v}/acts/{self.ACTOR}/run-sync-get-dataset-items",
+                                  params={"timeout": 90}, json=body)
+                t = text_of(r.json())
+                if t.strip():
+                    return t[:9000]
+                errors.append("sync run returned no text")
+            except Exception as e:
+                errors.append(str(e)[:160])
+            # 2) start a run, wait for it, then read its dataset
+            try:
+                r = http.req("POST", f"{v}/acts/{self.ACTOR}/runs",
+                                  params={"waitForFinish": 60}, json=body)
+                run = r.json().get("data", {})
+                ds = run.get("defaultDatasetId")
+                for _ in range(6):
+                    if run.get("status") in ("SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"):
                         break
-        return offline_docs, "offline"
+                    run = http.req("GET", f"{v}/actor-runs/{run['id']}",
+                                        params={"waitForFinish": 30}).json().get("data", {})
+                if ds:
+                    items = http.req("GET", f"{v}/datasets/{ds}/items",
+                                          params={"format": "json", "clean": 1}).json()
+                    t = text_of(items)
+                    if t.strip():
+                        return t[:9000]
+                errors.append(f"async run {run.get('status')} with no text")
+            except Exception as e:
+                errors.append(str(e)[:160])
+        self.last_error = " || ".join(errors)
+        return None
 
 
 # ----------------------------------------------------------------- Box -----

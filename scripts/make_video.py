@@ -51,7 +51,7 @@ def story(events: list[dict], summary: dict, bench: dict | None) -> tuple[list[d
     roll, cheat, winner_ev = first("rollback"), first("cheater"), first("winner")
     gen1 = next((e for e in events if e["kind"] == "generation" and e["gen"] == 1), None)
     tw = winner_ev["t"] if winner_ev else t_end
-    facts = {"universes": c["evaluations"], "sprites": c["universes"], "checkpoints": c["checkpoints"],
+    facts = {"universes": c["evaluations"], "sprites": c.get("sprites", c["universes"]), "checkpoints": c["checkpoints"],
              "rollbacks": c["rollbacks"], "cheaters": c["cheaters"], "winner": NAMES.get(win.get("relative"), "a relative"),
              "speedup": win.get("speedup"), "hidden": win.get("hidden"), "title": summary["title"]}
 

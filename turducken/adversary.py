@@ -78,7 +78,7 @@ oracle = None
 if spec.get("oracle_dir"):
     fn = getattr(load(spec["oracle_dir"], mod, "oracle"), name)
     oracle = [call(fn, a, spec["mode"], spec["oracle_timeout"]) for a in spec["cases"]]
-print("@@MIL@@" + json.dumps({"results": res, "oracle": oracle}, ensure_ascii=False))
+print("@@MIL@@" + json.dumps({"results": res, "oracle": oracle}))
 '''
 
 EDGE_PROMPT = """You are the Mother-in-Law at a Thanksgiving dinner of AI coding agents. Your job is to
@@ -175,6 +175,10 @@ class MotherInLaw:
                 continue
             if len(json.dumps(c, ensure_ascii=False)) > 600:
                 continue
+            try:  # LLMs sometimes emit half an emoji (a lone surrogate): not a real string
+                json.dumps(c, ensure_ascii=False).encode("utf-8")
+            except UnicodeEncodeError:
+                continue
             if self.task.mode == "class_ops" and not (len(c) == 2 and isinstance(c[0], int) and isinstance(c[1], list)):
                 continue
             good.append(c)
@@ -212,7 +216,7 @@ class MotherInLaw:
             cand[n.id] = d
         spec = {"entry": self.task.entry, "mode": self.task.mode, "cases": cases, "candidates": cand,
                 "timeout": 2.0, "oracle_timeout": 4.0, "oracle_dir": "." if self.task.oracle else None}
-        u.write("_mil/spec.json", json.dumps(spec, ensure_ascii=False))
+        u.write("_mil/spec.json", json.dumps(spec))
         u.write("_mil/harness.py", HARNESS)
         r = u.sh("python3 _mil/harness.py _mil/spec.json", timeout=600)
         m = re.search(r"@@MIL@@(\{.*\})", r.stdout or r.out, re.S)

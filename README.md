@@ -9,13 +9,30 @@ ships itself as a pull request.
 
 ![dashboard](docs/dashboard.png)
 
+## Live results (real Sprites, real Claude, Nov 29 2026)
+
+| Dinner | Winner | Speed-up | Tests | Final exam | Pull request |
+|---|---|---|---|---|---|
+| Edit distance (exponential recursion) | 👵 Grandma | **24,696×** | 3/3 visible · 2/2 hidden | 63/63 | [playground #2](https://github.com/manaal28azhar-max/turducken-playground/pull/2) |
+| Word frequency (quadratic scans) | 💅 Aunt | **309×** | 2/2 visible · 4/4 hidden | 60/60 | [playground #3](https://github.com/manaal28azhar-max/turducken-playground/pull/3) |
+
+Across both dinners: 42 checkpoints, 34 whole-machine restores, 2 forked futures, 7 twin universes merged,
+437 adversarial inputs (68 written by AI), Pinecone memory recalled dinner one at the start of dinner two,
+and the Cousin researched the live web through Apify. Recordings: [`demo/`](demo/) (replay them with
+`python3 -m turducken replay demo/editdist.jsonl`).
+
+> **Quota note.** Fly's free trial allows 3 Sprites at once (one is the kitchen). Turducken gives as many
+> universes as the quota allows their own Sprite and runs the rest, plus the Mother-in-Law's harness, inside
+> the kitchen Sprite; the dashboard counts only real Sprites. Edit distance ran on 2 universe Sprites,
+> word frequency on 5. With a paid org every universe gets its own Sprite.
+
 ## What's new here
 
 Tree search for coding agents is an active research area (e.g. SWE-Search, DARS, CodeTree), and
 so is checkpoint/rollback for agent sandboxes. Turducken builds on both, and adds four things we
 haven't seen combined:
 
-1. **🧐 The Mother-in-Law: adversarial differential testing.** Every course, an adversary in her own
+1. **🧐 The Mother-in-Law: adversarial differential testing.** Every course, an adversary in the kitchen
    Sprite throws seeded fuzz and AI-written edge cases at every contender. For speed-up tasks the
    **slow original code is a correctness oracle**: any disagreement is a *proven* bug, even when no
    test covers it. Otherwise the majority of independent universes is the reference.
@@ -57,7 +74,7 @@ hidden tests, Thompson-sampling allocation across relatives, and a final indepen
 | 🔎 | Cousin Who Googles | Researches the web first, then applies the best known technique | Claude + **Apify** |
 | 💅 | Overachiever Aunt | Asymptotics first, then constant factors, then polish | Claude, temp 0.6 |
 | 👶 | The Toddler | Cheap, fast, chaotic baseline | A small open model served by **Ollama inside a Sprite** (`qwen2.5-coder:1.5b`) |
-| 🧐 | The Mother-in-Law (adversary) | Breaks everyone's cooking: fuzz + AI edge cases, differential testing against the original | Claude + her own Sprite |
+| 🧐 | The Mother-in-Law (adversary) | Breaks everyone's cooking: fuzz + AI edge cases, differential testing against the original | Claude + the kitchen Sprite |
 | 🎩 | Grandpa (judge) | Rules on every dish | **TypeSafe's System One API**: Jev when a TypeSafe key is set, or an open decision model (`tev1:0.8b`) served by Ollama in the Sprite |
 
 Diversity is the point. A tree search is only as good as how different its branches are.

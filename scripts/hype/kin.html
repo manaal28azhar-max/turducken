@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+/*FONTS*/
+:root{--night:#09080F;--text:#EEEAF8;--muted:#A9A3C2;--faint:#6D6787;--orange:#FF8A3D;--peach:#FFB36B;--magenta:#FF3D9A;
+  --cyan:#3DD9FF;--mint:#3DF5C0;--red:#FF4D6D;--ash:#3E3956;--card:#120F20;--line:rgba(238,234,248,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--night);color:var(--text);
+  font-family:'Bricolage Grotesque',sans-serif}
+#bg{position:absolute;inset:0;
+  background:radial-gradient(1100px 700px at 50% 50%, rgba(255,61,154,.10), transparent 70%),
+             radial-gradient(circle, rgba(238,234,248,.07) 1.4px, transparent 1.6px) 0 0/34px 34px, var(--night)}
+#stage{position:absolute;inset:0}
+.abs{position:absolute;left:0;top:0;will-change:transform}
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.disp{font-family:'Caprasimo',serif;font-weight:400;line-height:.95;letter-spacing:-.5px}
+.grad{background:linear-gradient(100deg,var(--peach),var(--orange) 35%,var(--magenta) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500}
+.kick{font:800 30px 'Bricolage Grotesque';color:var(--cyan);letter-spacing:.5px}
+.card{background:var(--card);border-radius:28px;box-shadow:inset 0 0 0 2px var(--line),0 30px 80px rgba(0,0,0,.5)}
+.pill{display:inline-block;padding:16px 30px;border-radius:999px;background:#151226;box-shadow:inset 0 0 0 2px var(--line);font:700 34px 'Bricolage Grotesque';margin:10px}
+#cap{position:absolute;left:0;right:0;bottom:70px;text-align:center;font:800 50px/1.15 'Bricolage Grotesque';color:#fff;
+  text-shadow:0 4px 0 #000,0 0 30px rgba(0,0,0,.9);padding:0 160px;z-index:50}
+#cap b{color:var(--peach)}
+</style></head>
+<body><div id="bg"></div><div id="stage"></div><div id="cap"></div>
+<script>
+const $s = document.getElementById("stage");
+const cl = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo = x=>1-Math.pow(1-cl(x),4);                 // ease out quart
+const ex = x=>x>=1?1:1-Math.pow(2,-10*cl(x));         // ease out expo
+const eb = x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}; // ease out back
+const io = x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+let cur = null, D = null;
+const fmt = n => Math.round(n).toLocaleString("en-US");
+function slam(el, t, at, opts={}){ // big punchy entrance at time `at`
+  const k = (t-at)/(opts.dur||.32);
+  if (k<0){ el.style.opacity=0; return; }
+  const s = (opts.from||2.6) - ((opts.from||2.6)-1)*ex(k);
+  el.style.opacity = cl(k*3);
+  el.style.filter = `blur(${(1-ex(k))*18}px)`;
+  el.style.transform = `${opts.base||""} scale(${s}) rotate(${(opts.rot||0)*(1-ex(k))}deg)`;
+}
+function rise(el,t,at,dy=60,dur=.5){ const k=(t-at)/dur; el.style.opacity=cl(k*1.6); el.style.transform=`translateY(${(1-eo(k))*dy}px)`; }
+function typed(txt,t,at,cps=38){ const n=Math.floor(cl((t-at)*cps,0,txt.length)); return txt.slice(0,n); }
+
+const SCENES = {
+
+opening(t,d,data){
+  if (cur!=="opening"){ $s.innerHTML=`
+    <div class="abs card" id="term" style="left:310px;top:210px;width:1300px;height:620px;padding:0;overflow:hidden;background:#07060C;transform-origin:50% 50%">
+      <div style="height:54px;background:#151226;display:flex;align-items:center;gap:12px;padding:0 22px">
+        <i style="width:16px;height:16px;border-radius:50%;background:#FF4D6D"></i><i style="width:16px;height:16px;border-radius:50%;background:#FFB36B"></i>
+        <i style="width:16px;height:16px;border-radius:50%;background:#3DF5C0"></i><span class="mono" style="margin-left:18px;font-size:22px;color:var(--faint)">one agent · one plan</span></div>
+      <pre class="mono" id="tx" style="margin:0;padding:34px 44px;font-size:42px;line-height:1.55;color:var(--text);white-space:pre-wrap"></pre></div>
+    <div class="abs" id="xx" style="left:830px;top:300px;font:800 300px 'Bricolage Grotesque';color:var(--red);opacity:0">✕</div>`+
+    data.lines.map((l,i)=>`<div class="center"><div id="l${i}" class="disp" style="font-size:${l.size||170}px;color:${l.color||'var(--text)'};opacity:0;text-shadow:0 10px 60px #000">${l.text}</div></div>`).join(""); }
+  const cmd=data.cmd, cps=34, tEnter=.25+cmd.length/cps;
+  let out='<span style="color:#3DF5C0">$ </span>'+typed(cmd,t,.25,cps);
+  if (t>=tEnter){ data.stream.forEach((ln,i)=>{ if (t>tEnter+.25+i*.32) out+="\n"+`<span style="color:${ln.c||'#A9A3C2'}">${ln.t}</span>`; }); }
+  else if (Math.floor(t*3)%2) out+='<span style="color:#FF8A3D">▍</span>';
+  document.getElementById("tx").innerHTML=out;
+  const term=document.getElementById("term");
+  const L=data.lines; const end=L[L.length-1].at;
+  // react to each beat
+  let sc=1, rot=0, op=1, hue="";
+  if (t>L[1].at) { document.getElementById("xx").style.opacity = t<L[2].at? cl((t-L[1].at)*6):0; }
+  if (t>L[2].at && t<L[3].at){ rot=Math.sin(t*90)*1.2; hue="hue-rotate(160deg) saturate(2)"; }
+  if (t>L[3].at && t<end){ hue="grayscale(1) brightness(.6)"; }
+  if (t>end){ const k=eo((t-end)/.5); sc=1-k*.98; op=1-k; }
+  if (t>L[0].at && t<end) op = .45;
+  term.style.transform=`scale(${sc}) rotate(${rot}deg)`; term.style.opacity=op; term.style.filter=hue;
+  L.forEach((l,i)=>{ const el=document.getElementById("l"+i); const nxt=(L[i+1]||{}).at??1e9;
+    if (t>=nxt){ el.style.opacity=0; return; } slam(el,t,l.at,{rot:i%2?-4:4}); });
+},
+tunnel(t,d,data){
+  const CX=960, CY=470, cols=["#FFB547","#B07CFF","#3DD9FF","#FF5FA2","#3DF5C0"], em=["👵","🧔","🔎","💅","👶"];
+  if (cur!=="tunnel"){
+    let h=`<svg class="abs" id="tl" width="1920" height="1080"></svg>`;
+    for(let i=0;i<5;i++){ h+=`<div class="abs" id="pn${i}" style="width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:76px;
+       background:#120F20;box-shadow:inset 0 0 0 6px ${cols[i]},0 0 40px ${cols[i]}66;opacity:0">${em[i]}</div>`;
+      for(let j=0;j<3;j++) h+=`<div class="abs" id="ch${i}_${j}" style="width:56px;height:56px;border-radius:50%;background:#120F20;box-shadow:inset 0 0 0 4px ${cols[(i+j+1)%5]};opacity:0"></div>`; }
+    h+=`<svg class="abs" id="rings" width="1920" height="1080" style="opacity:0"></svg>`;
+    const letters=[..."Turducken"].map((c,i)=>`<span id="c${i}" class="grad" style="display:inline-block;opacity:0">${c}</span>`).join("");
+    h+=`<div class="center"><div style="margin-top:170px"><div class="disp" style="font-size:250px;padding:0 20px 18px">${letters}</div>
+      <div id="tag" style="font:700 46px 'Bricolage Grotesque';opacity:0">an agent that cooks agents, inside agents, inside agents</div>
+      <div id="tag2" class="mono" style="font-size:30px;color:var(--cyan);margin-top:22px;opacity:0">parallel tree search · every node is a whole computer</div></div></div>`;
+    $s.innerHTML=h; }
+  // 1) the dead dot bursts into the family, each spawning children
+  const T1=d*.30, T2=d*.52;
+  let lines="";
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+ (i-2)*0.62, k=eb((t-.05-i*.05)/.45), R=330*k;
+    const x=CX+Math.sin(a+Math.PI/2)*R*1.55, y=CY+80-Math.cos(a+Math.PI/2)*R*-.15 - 140*k;
+    const px=CX+(i-2)*330*k, py=CY-120*k;
+    const el=document.getElementById("pn"+i); const fade = t>T1? 1-cl((t-T1)/.35):1;
+    el.style.opacity=cl(k*3)*fade; el.style.transform=`translate(${px-75}px,${py-75}px) scale(${.4+.6*k})`;
+    if (k>.2) lines+=`<line x1="${CX}" y1="${CY+60}" x2="${px}" y2="${py}" stroke="${cols[i]}" stroke-width="4" opacity="${.7*fade}"/>`;
+    for(let j=0;j<3;j++){ const kk=eb((t-.4-i*.04-j*.05)/.35); const cx=px+(j-1)*90*kk, cy=py+190*kk;
+      const c=document.getElementById(`ch${i}_${j}`); c.style.opacity=cl(kk*3)*fade; c.style.transform=`translate(${cx-28}px,${cy-28}px) scale(${kk})`;
+      if (kk>.1) lines+=`<line x1="${px}" y1="${py}" x2="${cx}" y2="${cy}" stroke="${cols[(i+j+1)%5]}" stroke-width="3" opacity="${.5*fade}"/>`; } }
+  document.getElementById("tl").innerHTML = lines + (t<.25? `<circle cx="${CX}" cy="${CY+60}" r="${30*(1-t/.25)+4}" fill="#FF4D6D"/>`:"");
+  // 2) zoom tunnel through nested eggs: turkey > duck > chicken > ...
+  const rg=document.getElementById("rings");
+  if (t>T1-.15 && t<T2+.12){ rg.style.opacity = t>T2? 1-cl((t-T2)/.12):cl((t-T1+.15)/.2);
+    const z=Math.pow(2.0,(t-T1)/.34); let r="";
+    for(let n=10;n>=0;n--){ const sc=z/Math.pow(1.7,n); if (sc>9||sc<.03) continue;
+      const fade=cl(1.4-sc/7);
+      r+=`<ellipse cx="${CX}" cy="${CY+20}" rx="${290*sc}" ry="${250*sc}" fill="none" stroke="${["#FF8A3D","#FF3D9A","#3DF5C0"][n%3]}" stroke-width="${Math.min(14*sc,60)}" opacity="${fade}"/>`; }
+    rg.innerHTML=r; } else rg.style.opacity=0;
+  // 3) title slam
+  [..."Turducken"].forEach((c,i)=>{ const el=document.getElementById("c"+i); const k=(t-T2-.05-i*.04)/.4;
+    el.style.opacity=cl(k*3); el.style.transform=`translateY(${(1-eb(k))*-140}px) rotate(${(1-eb(k))*(i%2?12:-12)}deg) scale(${1+.6*(1-eb(k))})`; });
+  rise(document.getElementById("tag"),t,T2+.55,40); rise(document.getElementById("tag2"),t,T2+.85,30);
+},
+storm(t,d,data){
+  const n=data.items.length, per=data.per, i=Math.min(n-1,Math.floor(t/per)), it=data.items[i], lt=t-i*per;
+  const inv = false;
+  document.getElementById("bg").style.background = inv? it.color : "";
+  const pos=[["left","150px"],["center",""],["right","150px"]][i%3];
+  $s.innerHTML=`<div class="abs" style="left:0;right:0;top:${300+(i%2)*40}px;text-align:${pos[0]};padding:0 ${pos[1]||"0"}">
+     <div class="mono" id="sv" style="font-size:${it.size||230}px;letter-spacing:-6px;color:${inv?'#09080F':it.color};line-height:1">${it.big}</div>
+     <div style="font:800 70px 'Bricolage Grotesque';color:${inv?'#09080F':'#EEEAF8'};margin-top:10px">${it.label}</div></div>`;
+  const el=document.getElementById("sv"); const k=ex(lt/.18); el.style.transform=`scale(${1.5-.5*k})`; el.style.filter=`blur(${(1-k)*10}px)`;
+  if (t>=d-.02) document.getElementById("bg").style.background="";
+},
+
+connectors(t,d,data){
+  const CX=960, CY=560;
+  if (cur!=="connectors"){
+    let cards="", lines="";
+    data.cards.forEach((c,i)=>{
+      lines+=`<path id="ln${i}" d="M${CX},${CY} L${c.x+190},${c.y+80}" stroke="${c.col}" stroke-width="4" fill="none" stroke-dasharray="10 14" opacity="0"/>`;
+      cards+=`<div class="abs card" id="cc${i}" style="left:${c.x}px;top:${c.y}px;width:380px;padding:18px 24px 20px;opacity:.12">
+        <div style="font:800 30px 'Bricolage Grotesque';color:${c.col};white-space:nowrap">${c.name}</div>
+        <div style="font:600 21px/1.3 'Bricolage Grotesque';color:var(--muted);margin-top:4px">${c.role}</div>
+        <div class="mono" style="font-size:24px;color:var(--text);margin-top:10px;white-space:nowrap">${c.stat}</div></div>`; });
+    $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:70px;opacity:0">UNDER THE HOOD · 7 sponsor tools, every one doing real work · live numbers</div>
+      <svg class="abs" width="1920" height="1080">${lines}</svg>${cards}
+      <div class="abs card" id="hub" style="left:${CX-190}px;top:${CY-75}px;width:380px;height:150px;display:grid;place-items:center;text-align:center;
+        background:linear-gradient(135deg,#1d1433,#120F20);box-shadow:inset 0 0 0 3px rgba(255,138,61,.6),0 0 60px rgba(255,61,154,.25)">
+        <div><div class="disp grad" style="font-size:52px">Turducken</div><div class="mono" style="font-size:22px;color:var(--muted)">kitchen Sprite · orchestrator</div></div></div>`;
+  }
+  rise(document.getElementById("kk"),t,0,30);
+  slam(document.getElementById("hub"),t,.1,{from:1.6});
+  data.cards.forEach((c,i)=>{ const el=document.getElementById("cc"+i), ln=document.getElementById("ln"+i);
+    const k=(t-c.at);
+    if (k<0){ el.style.opacity=.12; el.style.transform="scale(.96)"; ln.setAttribute("opacity",0); return; }
+    el.style.opacity=1; const s=1+.18*Math.exp(-k*6)*Math.cos(k*14); el.style.transform=`scale(${s})`;
+    el.style.boxShadow=`inset 0 0 0 3px ${c.col}, 0 0 ${40*Math.exp(-k*1.5)+14}px ${c.col}55`;
+    ln.setAttribute("opacity", .9); ln.setAttribute("stroke-dashoffset", (-t*90).toFixed(1)); });
+},
+code(t,d,data){
+  if (cur!=="code"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:90px;opacity:0">THE CORE LOOP · turducken/cook.py + judge.py (simplified)</div>
+    <div class="abs card" id="cd" style="left:150px;top:170px;width:1620px;height:720px;padding:44px 56px;opacity:0;background:#07060C">
+      <pre class="mono" id="src" style="margin:0;font-size:33px;line-height:1.5;white-space:pre"></pre></div>`; }
+  rise(document.getElementById("kk"),t,0,30); slam(document.getElementById("cd"),t,.1,{from:1.12});
+  const total=data.lines.reduce((a,l)=>a+l.length+1,0); const n=Math.floor(cl((t-.4)/(d*.7))*total);
+  let left=n, html="";
+  const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  for (const l of data.lines){ const part=l.slice(0,Math.max(0,left)); left-=l.length+1;
+    let h=esc(part).replace(/(#.*)$/,'<span style="color:#6D6787">$1</span>')
+      .replace(/\b(checkpoint|restore|cook|attack|sample)\b/g,'<span style="color:#3DD9FF">$1</span>')
+      .replace(/\b(if|or|for|in|return|max)\b/g,'<span style="color:#FF3D9A">$1</span>')
+      .replace(/(\d?\.\d+)/g,'<span style="color:#FFB36B">$1</span>');
+    html+=h+"\n"; if (left<0) break; }
+  document.getElementById("src").innerHTML=html+(Math.floor(t*2)%2?'<span style="color:#FF8A3D">▍</span>':'');
+},
+cold(t,d,data){
+  if (cur!=="cold"){ $s.innerHTML = data.lines.map((l,i)=>`<div class="center"><div id="l${i}" class="disp" style="font-size:${l.size||170}px;color:${l.color||'var(--text)'};opacity:0">${l.text}</div></div>`).join("")
+    + `<div class="center" style="align-items:end;padding-bottom:230px"><div id="sub" class="kick" style="font-size:36px;color:var(--muted);opacity:0">${data.sub}</div></div>`; }
+  data.lines.forEach((l,i)=>{ const el=document.getElementById("l"+i); const nxt=(data.lines[i+1]||{}).at??1e9;
+    if (t>=nxt) { el.style.opacity=0; return; } slam(el,t,l.at,{rot:i%2?-4:4}); });
+  rise(document.getElementById("sub"),t,data.subAt||0,30);
+},
+title(t,d,data){
+  if (cur!=="title"){
+    const letters=[..."Turducken"].map((c,i)=>`<span id="c${i}" class="grad" style="display:inline-block;opacity:0">${c}</span>`).join("");
+    $s.innerHTML=`<div class="center"><div>
+      <svg id="nest" width="300" height="300" viewBox="0 0 64 64" style="display:block;margin:0 auto 10px">
+        <ellipse id="e0" cx="32" cy="34" rx="29" ry="25" fill="#FF8A3D"/><ellipse id="e1" cx="32" cy="35" rx="19" ry="16" fill="#FF3D9A"/>
+        <ellipse id="e2" cx="32" cy="36" rx="10" ry="8.5" fill="#3DF5C0"/><ellipse id="e3" cx="32" cy="37" rx="3.6" ry="3" fill="#09080F"/></svg>
+      <div class="disp" style="font-size:250px;padding:0 20px 18px">${letters}</div>
+      <div id="tag" style="font:700 46px 'Bricolage Grotesque';color:var(--text);opacity:0">an agent that cooks agents, inside agents, inside agents</div>
+      <div id="tag2" class="mono" style="font-size:30px;color:var(--cyan);margin-top:22px;opacity:0">parallel tree search · every node is a whole computer</div></div></div>`;
+  }
+  for (let i=0;i<4;i++){ const e=document.getElementById("e"+i); const k=eb((t-.05-i*.12)/.45); e.style.transformOrigin="32px 35px"; e.style.transformBox="view-box"; e.style.transform=`scale(${k})`; }
+  [..."Turducken"].forEach((c,i)=>{ const el=document.getElementById("c"+i); const k=(t-.45-i*.05)/.4;
+    el.style.opacity=cl(k*3); el.style.transform=`translateY(${(1-eb(k))*-140}px) rotate(${(1-eb(k))*(i%2?12:-12)}deg)`; });
+  rise(document.getElementById("tag"),t,1.25,40); rise(document.getElementById("tag2"),t,1.7,30);
+},
+stats(t,d,data){
+  if (cur!=="stats"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:120px;opacity:0">${data.kicker}</div>`+
+    data.items.map((it,i)=>`<div class="abs" id="it${i}" style="left:150px;top:${210+i*(data.gap||230)}px;opacity:0;transform-origin:0 50%">
+      <span class="mono" id="n${i}" style="font-size:${data.big||170}px;color:${it.color};font-weight:500;letter-spacing:-4px">0</span>
+      <span style="font:800 64px 'Bricolage Grotesque';margin-left:26px">${it.label}</span>
+      <div style="font:600 32px 'Bricolage Grotesque';color:var(--muted);margin-top:-6px">${it.sub||""}</div></div>`).join(""); }
+  rise(document.getElementById("kk"),t,0,30);
+  data.items.forEach((it,i)=>{ const el=document.getElementById("it"+i); slam(el,t,it.at,{from:1.8});
+    const k=eo((t-it.at)/.9); const v=it.value*k;
+    document.getElementById("n"+i).textContent = (it.prefix||"") + (it.dec? v.toFixed(it.dec): fmt(v)) + (it.suffix||""); });
+},
+fork(t,d,data){
+  if (cur!=="fork"){ $s.innerHTML=`
+    <div class="kick abs" id="kk" style="left:150px;top:100px;opacity:0">FORK ON DOUBT · live, edit-distance dinner</div>
+    <div class="abs card" id="pa" style="left:150px;top:190px;width:720px;height:330px;padding:36px;opacity:0">
+      <div style="font:800 40px 'Bricolage Grotesque';color:var(--cyan)">Plan A</div>
+      <div style="font:600 34px/1.3 'Bricolage Grotesque';margin-top:14px">${data.a}</div></div>
+    <div class="abs card" id="pb" style="left:1050px;top:190px;width:720px;height:330px;padding:36px;opacity:0">
+      <div style="font:800 40px 'Bricolage Grotesque';color:var(--magenta)">Plan B</div>
+      <div style="font:600 34px/1.3 'Bricolage Grotesque';margin-top:14px">${data.b}</div></div>
+    <div class="abs" id="meter" style="left:560px;top:580px;width:800px;opacity:0">
+      <div style="font:700 32px 'Bricolage Grotesque';color:var(--muted);text-align:center">Grandpa's System One confidence</div>
+      <div style="position:relative;height:34px;border-radius:99px;background:#1A1630;margin-top:18px;box-shadow:inset 0 0 0 2px var(--line)">
+        <div id="fill" style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--magenta));width:0"></div>
+        <div style="position:absolute;left:${data.th*100}%;top:-16px;bottom:-16px;width:4px;background:var(--text)"></div>
+        <div class="mono" style="position:absolute;left:${data.th*100}%;top:44px;transform:translateX(-50%);font-size:26px;color:var(--text)">${data.th} threshold</div></div>
+      <div class="mono" id="pv" style="font-size:72px;text-align:center;margin-top:46px;color:var(--peach)">0.000</div></div>
+    <div class="center"><div id="fk" class="disp grad" style="font-size:230px;opacity:0">FORK.</div></div>
+    <div class="abs" id="race" style="left:150px;top:600px;width:1620px;opacity:0"></div>`; }
+  rise(document.getElementById("kk"),t,0,30);
+  slam(document.getElementById("pa"),t,.25,{from:1.25}); slam(document.getElementById("pb"),t,.45,{from:1.25});
+  const m=document.getElementById("meter"); rise(m,t,1.0,30); const k=eo((t-1.2)/1.1);
+  document.getElementById("fill").style.width=(data.p*k*100)+"%"; document.getElementById("pv").textContent=(data.p*k).toFixed(3);
+  const fk=document.getElementById("fk"); if (t>data.forkAt && t<data.forkAt+1.1){ slam(fk,t,data.forkAt,{from:3}); m.style.opacity=0; }
+  else fk.style.opacity=0;
+  if (t>=data.forkAt+1.1){ m.style.opacity=0; const r=document.getElementById("race"); r.style.opacity=1;
+    const bars=[["A",data.ta,"var(--cyan)"],["B",data.tb,"var(--magenta)"]]; const mx=Math.max(data.ta,data.tb);
+    const kk=eo((t-data.forkAt-1.2)/1.0);
+    r.innerHTML=bars.map(([n,v,c])=>`<div style="display:flex;align-items:center;gap:26px;margin:18px 0">
+      <div style="font:800 44px 'Bricolage Grotesque';width:300px">Future ${n}</div>
+      <div style="height:56px;border-radius:14px;background:${c};width:${(v/mx)*1000*kk}px"></div>
+      <div class="mono" style="font-size:44px">${(v*1000*kk).toFixed(2)} ms</div>
+      ${n==="B" && kk>.98 ? `<div style="font:800 44px 'Bricolage Grotesque';color:var(--mint)">✓ kept</div>`:""}</div>`).join("")
+      + `<div style="font:600 32px 'Bricolage Grotesque';color:var(--muted);margin-top:10px;opacity:${cl(kk*2-1)}">both futures ran from the same checkpoint · machine restored between them</div>`; }
+},
+cheat(t,d,data){
+  if (cur!=="cheat"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:120px;opacity:0">ANTI REWARD-HACKING</div>`+
+    data.items.map((x,i)=>`<div class="abs" id="g${i}" style="left:150px;top:${220+i*150}px;opacity:0;font:800 74px 'Bricolage Grotesque'">
+      <span style="color:var(--mint)">✓</span> ${x}</div>`).join("")+
+    `<div class="center"><div id="dq" style="opacity:0;border:10px solid var(--red);color:var(--red);border-radius:26px;padding:20px 60px;
+       font:800 150px 'Bricolage Grotesque';letter-spacing:6px;background:rgba(255,77,109,.10)">DISQUALIFIED</div></div>
+     <div class="abs mono" id="why" style="left:0;right:0;top:820px;text-align:center;font-size:36px;color:var(--red);opacity:0">${data.why}</div>`; }
+  rise(document.getElementById("kk"),t,0,30);
+  data.items.forEach((x,i)=>slam(document.getElementById("g"+i),t,data.at[i],{from:1.6}));
+  const dq=document.getElementById("dq"); slam(dq,t,data.dqAt,{from:3.2,rot:-14,base:"rotate(-7deg)"});
+  rise(document.getElementById("why"),t,data.dqAt+.4,20);
+  if (t>data.dqAt) data.items.forEach((x,i)=>document.getElementById("g"+i).style.opacity=.18);
+},
+mil(t,d,data){
+  if (cur!=="mil"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:110px;opacity:0;color:var(--red)">🧐 THE MOTHER-IN-LAW · adversarial differential testing</div>
+    <div class="abs card" id="code" style="left:150px;top:190px;width:1620px;padding:40px 50px;opacity:0">
+      <div class="mono" id="l1" style="font-size:40px;color:var(--text)"></div>
+      <div class="mono" id="l2" style="font-size:40px;color:var(--mint);margin-top:18px"></div>
+      <div class="mono" id="l3" style="font-size:40px;color:var(--red);margin-top:18px"></div></div>
+    <div class="abs" id="big" style="left:150px;top:640px;opacity:0;font:800 64px 'Bricolage Grotesque'">
+      <span id="bx" style="color:var(--red)">✕</span> passed every test. <span class="grad disp" style="font-size:80px">Still wrong.</span></div>`; }
+  rise(document.getElementById("kk"),t,0,30); slam(document.getElementById("code"),t,.2,{from:1.15});
+  document.getElementById("l1").textContent = typed(data.call,t,.5,45);
+  const t2=.5+data.call.length/45+.15; document.getElementById("l2").textContent = t>t2? typed("original says → "+data.want,t,t2,60):"";
+  const t3=t2+(data.want.length+16)/60+.2; document.getElementById("l3").textContent = t>t3? typed("survivor says → "+data.got,t,t3,60):"";
+  slam(document.getElementById("big"),t,data.bigAt,{from:1.7});
+},
+bandit(t,d,data){
+  const W=1000,H=420, X0=150, Y0=260;
+  if (cur!=="bandit"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:110px;opacity:0">THOMPSON SAMPLING · priors from Pinecone memory · live, word-frequency dinner</div>
+    <svg class="abs" id="sv" width="${W+80}" height="${H+80}" style="left:${X0}px;top:${Y0-40}px;opacity:0"></svg>
+    <div class="abs" id="leg" style="left:${X0+W+120}px;top:${Y0}px;width:560px;opacity:0"></div>
+    <div class="abs" id="note" style="left:${X0}px;top:${Y0+H+90}px;width:1600px;opacity:0;font:700 42px 'Bricolage Grotesque'"></div>
+    <div class="abs card" id="rc" style="left:300px;top:200px;width:1320px;padding:46px 56px;opacity:0"></div>`; }
+  rise(document.getElementById("kk"),t,0,30);
+  const lg=(z)=>{ // log-gamma (Lanczos)
+    const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+    if(z<.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lg(1-z); z-=1; let x=c[0]; for(let i=1;i<g+2;i++) x+=c[i]/(z+i); const tt=z+g+.5;
+    return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(tt)-tt+Math.log(x); };
+  const pdf=(x,a,b)=>Math.exp((a-1)*Math.log(x)+(b-1)*Math.log(1-x)+lg(a+b)-lg(a)-lg(b));
+  const phase = t<data.cardAt ? 0 : 1;
+  const sv=document.getElementById("sv"), leg=document.getElementById("leg"), note=document.getElementById("note"), rc=document.getElementById("rc");
+  if (phase===0){
+    sv.style.opacity=cl(t*2); leg.style.opacity=cl((t-.3)*2); rc.style.opacity=0;
+    const k=io((t-.6)/1.6), k2=io((t-data.gen2At)/1.4);
+    let paths="", L="";
+    data.rel.forEach(r=>{ const a=1+(r.a0-1)*k+(r.a2-r.a0)*k2, b=1+(r.b0-1)*k+(r.b2-r.b0)*k2; let p="";
+      for(let i=1;i<200;i++){ const x=i/200, y=pdf(x,a,b); p+=(i>1?"L":"M")+(40+x*W).toFixed(1)+","+(H+20-Math.min(y,3.2)/3.2*H).toFixed(1); }
+      paths+=`<path d="${p}" fill="none" stroke="${r.c}" stroke-width="6" stroke-linecap="round"/>`;
+      L+=`<div style="display:flex;align-items:center;gap:18px;margin:14px 0;font:700 36px 'Bricolage Grotesque'"><span style="width:34px;height:10px;border-radius:9px;background:${r.c}"></span>${r.name} <span class="mono" style="color:var(--muted);font-size:28px">Beta(${a.toFixed(2)}, ${b.toFixed(2)})</span></div>`; });
+    sv.innerHTML=`<line x1="40" y1="${H+20}" x2="${W+40}" y2="${H+20}" stroke="rgba(238,234,248,.3)" stroke-width="2"/>
+      <text x="40" y="${H+60}" fill="#A9A3C2" font-size="26" font-family="JetBrains Mono">0</text><text x="${W+20}" y="${H+60}" fill="#A9A3C2" font-size="26" font-family="JetBrains Mono">1</text>
+      <text x="${W/2-120}" y="${H+60}" fill="#A9A3C2" font-size="26" font-family="Bricolage Grotesque">chance this relative wins</text>`+paths;
+    leg.innerHTML=L;
+    note.style.opacity=cl((t-1.4)*2);
+    note.innerHTML = t<data.gen2At ? `Pinecone recalled <b style="color:var(--peach)">dinner one</b> → the Toddler starts with low odds, the winners start high.`
+                                   : `Each loss reshapes a curve. Compute flows to whoever is actually cooking well.`;
+  } else {
+    sv.style.opacity=0; leg.style.opacity=0; note.style.opacity=0;
+    const k=eo((t-data.cardAt)/.5); rc.style.opacity=cl(k*2); rc.style.transform=`translateY(${(1-k)*80}px) rotate(${(1-k)*-3}deg)`;
+    const flip = t>data.cardAt+data.flipAfter;
+    const fk = flip? eb((t-data.cardAt-data.flipAfter)/.45):0;
+    rc.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font:800 44px 'Bricolage Grotesque'">📜 Grandma's recipe card</div>
+      <div class="mono" style="font-size:44px;padding:8px 24px;border-radius:14px;background:${flip?'linear-gradient(90deg,#FF8A3D,#FF3D9A)':'#221d3a'};color:${flip?'#14061C':'#EEEAF8'};transform:scale(${flip?1+.25*(1-fk):1})">v${flip?2:1}</div></div>
+      <div style="font:600 40px/1.35 'Bricolage Grotesque';margin-top:26px;color:${flip?'var(--text)':'var(--muted)'}">“${flip?data.v2:data.v1}”</div>
+      <div style="font:600 30px 'Bricolage Grotesque';color:var(--cyan);margin-top:26px">${flip?'rewritten by Grandma after dinner two · stored in Pinecone':'learned at dinner one · loaded from Pinecone into her prompt'}</div>`;
+  }
+},
+results(t,d,data){
+  if (cur!=="results"){ $s.innerHTML=`<div class="kick abs" id="kk" style="left:150px;top:110px;opacity:0">LIVE RESULTS · real Sprites · real Claude</div>`+
+    data.items.map((it,i)=>`<div class="abs" id="r${i}" style="left:150px;top:${200+i*370}px;opacity:0;transform-origin:0 50%">
+      <div style="font:800 44px 'Bricolage Grotesque';color:var(--muted)">${it.task}</div>
+      <div><span class="disp grad" id="v${i}" style="font-size:210px">0×</span><span style="font:800 70px 'Bricolage Grotesque';margin-left:24px">faster</span></div>
+      <div id="ch${i}" style="font:700 36px 'Bricolage Grotesque';color:var(--mint);opacity:0">${it.chips}</div></div>`).join(""); }
+  rise(document.getElementById("kk"),t,0,30);
+  data.items.forEach((it,i)=>{ const el=document.getElementById("r"+i); slam(el,t,it.at,{from:1.6});
+    const k=ex((t-it.at)/1.3); document.getElementById("v"+i).textContent=fmt(it.value*k)+"×"; rise(document.getElementById("ch"+i),t,it.at+1.2,20); });
+},
+prs(t,d,data){
+  if (cur!=="prs"){ $s.innerHTML=`<div class="center"><div>`+data.items.map((p,i)=>`<div class="card" id="p${i}" style="width:1300px;padding:36px 50px;margin:30px auto;text-align:left;opacity:0;display:flex;align-items:center;gap:36px">
+      <div style="width:90px;height:90px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font:800 36px 'Bricolage Grotesque';color:#09080F">PR</div>
+      <div><div style="font:800 48px 'Bricolage Grotesque'">${p.title}</div><div class="mono" style="font-size:30px;color:var(--cyan);margin-top:8px">${p.url}</div>
+      <div style="font:600 30px 'Bricolage Grotesque';color:var(--muted);margin-top:8px">${p.sub}</div></div></div>`).join("")+`</div></div>`; }
+  data.items.forEach((p,i)=>slam(document.getElementById("p"+i),t,.15+i*.55,{from:1.4}));
+},
+end(t,d,data){
+  document.getElementById("bg").style.background="";
+  if (cur!=="end"){
+    let parts=""; for(let i=0;i<110;i++) parts+=`<i id="pt${i}" class="abs" style="width:14px;height:14px;border-radius:${i%3?'50%':'3px'};background:${["#FF8A3D","#FF3D9A","#3DF5C0","#3DD9FF","#FFB36B","#B07CFF"][i%6]};opacity:0"></i>`;
+    $s.innerHTML=parts+`<div class="center"><div>
+    <svg id="nest" width="200" height="200" viewBox="0 0 64 64" style="display:block;margin:0 auto;opacity:0">
+      <ellipse cx="32" cy="34" rx="29" ry="25" fill="#FF8A3D"/><ellipse cx="32" cy="35" rx="19" ry="16" fill="#FF3D9A"/>
+      <ellipse cx="32" cy="36" rx="10" ry="8.5" fill="#3DF5C0"/><ellipse cx="32" cy="37" rx="3.6" ry="3" fill="#09080F"/></svg>
+    <div class="disp" id="tt" style="font-size:210px;opacity:0;padding-bottom:12px;-webkit-background-clip:text;background-clip:text;color:transparent;
+      background-image:linear-gradient(100deg,#FFB36B 0%,#FF8A3D 25%,#FF3D9A 45%,#ffffff 50%,#FF3D9A 55%,#FF8A3D 75%,#FFB36B 100%);background-size:300% 100%">Turducken</div>
+    <div id="pl" style="max-width:1600px;margin:12px auto">${data.pills.map((p,i)=>`<span class="pill" id="pp${i}" style="opacity:0">${p}</span>`).join("")}</div>
+    <div class="mono" id="rp" style="font-size:36px;color:var(--cyan);margin-top:26px;opacity:0">${data.repo}</div>
+    <div id="hg" style="font:700 34px 'Bricolage Grotesque';color:var(--muted);margin-top:16px;opacity:0">Fly.io Hacksgiving 2026</div></div></div>`; }
+  for(let i=0;i<110;i++){ const p=document.getElementById("pt"+i); const a=i*2.399, sp=380+((i*7919)%600), k=t-.05;
+    if (k<0){p.style.opacity=0;continue;} const x=960+Math.cos(a)*sp*eo(k/1.4), y=430+Math.sin(a)*sp*eo(k/1.4)+260*k*k*.4;
+    p.style.opacity=cl(1-k/1.8); p.style.transform=`translate(${x}px,${y}px) rotate(${k*400+i*10}deg) scale(${1.2-.5*cl(k)})`; }
+  const n=document.getElementById("nest"); const kn=eb((t-.0)/.4); n.style.opacity=cl(t*5); n.style.transform=`scale(${kn}) rotate(${(1-kn)*-180}deg)`;
+  const tt=document.getElementById("tt"); slam(tt,t,.15,{from:2.4}); tt.style.backgroundPosition=`${100-cl((t-.9)/.9)*100}% 0`;
+  data.pills.forEach((p,i)=>{ const el=document.getElementById("pp"+i); const k=eb((t-.7-i*.13)/.45); const ang=i*1.7;
+    el.style.opacity=cl(k*3); el.style.transform=`translate(${Math.cos(ang)*600*(1-k)}px,${Math.sin(ang)*400*(1-k)}px) rotate(${(1-k)*(i%2?40:-40)}deg)`; });
+  rise(document.getElementById("rp"),t,.9+data.pills.length*.13,20); rise(document.getElementById("hg"),t,1.1+data.pills.length*.13,20);
+}
+};
+let lastKey=null;
+window.__render = (name, key, t, d, data, cap) => {
+  if (key!==lastKey){ cur=null; lastKey=key; }
+  SCENES[name](t,d,data); cur=name;
+  document.getElementById("cap").innerHTML = cap || "";
+};
+</script></body></html>

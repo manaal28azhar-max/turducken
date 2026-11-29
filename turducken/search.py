@@ -152,8 +152,11 @@ class Dinner:
              f"{GIT} add -A && {GIT} commit -qm 'original recipe'", timeout=120)
         u.sh(self.task.setup_cmd, timeout=300)
         cid = u.checkpoint("clean kitchen")
-        self.emit("universe", name=u.name, url=u.url, clean=cid, backend=self.backend.kind)
+        kind = getattr(u, "kind", "sprite" if self.backend.kind == "sprites" else "local")
+        self.emit("universe", name=u.name, url=u.url, clean=cid, backend=self.backend.kind, where=kind)
         self.counters["universes"] += 1
+        if kind == "sprite":
+            self.counters["sprites"] = self.counters.get("sprites", 0) + 1
         self.counters["checkpoints"] += 1
         return u, cid
 

@@ -730,7 +730,7 @@ function renderFeed(){
 
 function renderStats(){
   const c = S.counters || {};
-  $("#s-uni").textContent = c.universes ?? 0; $("#s-eval").textContent = c.evaluations ?? 0;
+  $("#s-uni").textContent = c.sprites ?? c.universes ?? 0; $("#s-eval").textContent = c.evaluations ?? 0;
   $("#s-ckpt").textContent = c.checkpoints ?? 0; $("#s-roll").textContent = c.restores ?? 0;
   $("#s-cheat").textContent = c.cheaters ?? 0;
   $("#s-bugs").textContent = S.mil.bugs ?? 0;

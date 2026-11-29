@@ -39,23 +39,26 @@ Then tell Claude "done" and paste the PR links.
 
 ## Monday morning: post + form (15 min)
 
-### Post (X, LinkedIn, Bluesky or Reddit), tagging @flydotio
+### Post (X, LinkedIn, Bluesky or Reddit), tagging @flydotio, with the video attached
 > 🦃 Built Turducken for #Hacksgiving: an agent that cooks agents inside agents inside agents.
 >
-> A family of coding agents cooks in parallel, each in its own @flydotio Sprite. An adversary (the Mother-in-Law 🧐) attacks everyone's code, using the slow original as a correctness oracle, and every bug she finds is shared with the whole family. When the judge is unsure, the Sprite forks and tries both futures. The winner ships as a real pull request.
+> A family of AI coding agents runs a tree search where every node is a whole @flydotio Sprite. Broken machines get restored from checkpoints, a judge forks the machine when it's unsure, and the Mother-in-Law 🧐 attacks every survivor using the slow original code as a correctness oracle.
 >
-> [video] [github.com/manaal28azhar-max/turducken]
+> Live tonight: 24,696× and 309× speed-ups, all hidden tests passing, 437 adversarial inputs survived, and two real pull requests opened by the winners.
+>
+> github.com/manaal28azhar-max/turducken
 
 ### Google Form
 https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO0SDwyZ8G6M2lapRQ/viewform
 - **Code:** https://github.com/manaal28azhar-max/turducken
-- **Demo:** the post's link (or the video on YouTube, Unlisted)
+- **Demo:** the link to your post (or the video on YouTube as Unlisted)
 - **Description:**
-> Turducken runs a family of coding agents as a tree search where every node is a whole Fly.io Sprite: an adversarial "Mother-in-Law" agent attacks every branch with fuzzing and AI-written edge cases, using the slow original code as a correctness oracle, and every bug she finds is shared across branches and remembered in Pinecone; when a System One decision model is unsure between two plans, the Sprite forks and tries both futures from a checkpoint; and each agent's strategy card is rewritten after every dinner, so the family learns, and the winning lineage ships itself as a GitHub pull request.
+> Turducken runs a family of coding agents as a tree search where every node is a whole Fly.io Sprite, with whole-machine rollback, fork-on-doubt from checkpoints, Thompson-sampling compute allocation seeded by Pinecone memory, and an adversarial "Mother-in-Law" that differential-tests every branch against the original code; in live runs it made two real repos 24,696× and 309× faster with every hidden test passing, and the winners opened their own GitHub pull requests.
 
 ## Honesty notes (if a judge asks)
 - Grandpa's decision model is `tev1:0.8b` served by Ollama over TypeSafe's System One API, not TypeSafe's hosted Jev (it needs paid credits). The code runs Jev unchanged if a TypeSafe key is added.
 - Ollama runs **inside the kitchen Sprite**; Ollama Cloud needed credits.
 - "Breaking inputs" counts inputs that broke at least one universe; several can come from the same root bug.
-- Quote numbers only from live runs, never the offline rehearsal.
+- Quote numbers only from live runs, never the offline rehearsal. In the video, the rollback, cheater and Mother-in-Law-catch clips are from the offline rehearsal and are labelled on screen; every number is from the live runs.
+- Fly's free trial allows 3 Sprites at once, so dinner one ran 2 universes on their own Sprites and the rest inside the kitchen Sprite (dinner two got 5). The dashboard counts only real Sprites.
 - Related work: tree search for coding agents (SWE-Search, DARS, CodeTree) and agent checkpointing (StateFork, DeltaBox) exist; Turducken's contribution is the combination of adversarial differential testing, cross-branch and cross-run bug sharing, fork-on-doubt, and learned strategy cards, on whole-machine branches.

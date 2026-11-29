@@ -63,7 +63,7 @@ def cmd_doctor(a):
                 line += f" ✅ {str(res)[:70]}"
                 ok += 1
             except Exception as e:
-                line += f" ❌ {str(e)[:110]}"
+                line += f" ❌ {str(e)[:700]}"
         elif not r.live:
             line += " ⚪ offline stand-in"
         print(line)

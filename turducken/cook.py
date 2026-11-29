@@ -211,8 +211,14 @@ class Cook:
             secs = float(m.group(1)) if m else None
         return (passed / total if total else 0.0, -(secs if secs is not None else 1e9)), (passed, total, secs)
 
+    PLACEHOLDERS = ("relative/path", "path/to/", "your_file", "example.py")
+
     def _apply(self, u: Universe, edits: dict, runs: list) -> None:
-        for path, content in edits.items():
+        for path, content in list(edits.items()):
+            # models sometimes echo the schema's placeholder path with an empty body
+            if any(x in path for x in self.PLACEHOLDERS) and not str(content).strip():
+                edits.pop(path)
+                continue
             u.write(path, content)
         for cmd in runs[:1]:
             u.sh(cmd, timeout=240)
