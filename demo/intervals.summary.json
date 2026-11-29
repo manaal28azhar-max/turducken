@@ -1,0 +1,748 @@
+{
+  "task": "intervals",
+  "title": "Make merge_intervals() as fast as possible",
+  "solo": null,
+  "exam": {
+    "failed": 0,
+    "total": 55,
+    "examples": []
+  },
+  "mother_in_law": {
+    "attacks": 3,
+    "inputs": 201,
+    "ai_inputs": 12,
+    "bugs": 1,
+    "broken_universes": 1,
+    "family_tests": [
+      {
+        "input": [
+          [
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "broke": [
+          "aun6"
+        ],
+        "source": "ai"
+      }
+    ]
+  },
+  "winner": {
+    "id": "cou14",
+    "parent": "aun4",
+    "relative": "cousin",
+    "gen": 2,
+    "status": "winner",
+    "score": 0.9697,
+    "note": "The research notes were just a \"Client Challenge\" heading with nothing usable, so I made a small change: fewer temporary lists and a plain tuple sort, with the same output and the [3, 1] case still ha",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      4,
+      4
+    ],
+    "speedup": 2980.68,
+    "cheater": false,
+    "quality": 0.62,
+    "cheat_p": 0.14,
+    "universe": "tdk-intervals-u0",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {
+      "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Runs in O(n log n) time and O(n) extra space.\n\n    Micro-optimization: build (start, end) tuples once and use the native\n    tuple sort (same ordering as key=(x[0], x[1])), avoiding per-item list\n    copies and key-function overhead. Reversed intervals such as [3, 1] are\n    kept as-is, so merge_intervals([[3, 1]]) == [[3, 1]].\n    \"\"\"\n    pairs = [(x[0], x[1]) for x in items]\n    pairs.sort()\n    merged: List[List[float]] = []\n    append = merged.append\n    for start, end in pairs:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            append([start, end])\n    return merged\n"
+    },
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      62
+    ]
+  },
+  "path": [
+    "root",
+    "aun4",
+    "cou14"
+  ],
+  "root": {
+    "id": "root",
+    "parent": null,
+    "relative": "grandpa",
+    "gen": -1,
+    "status": "root",
+    "score": 0.75,
+    "note": "",
+    "visible": [
+      1,
+      1
+    ],
+    "hidden": [
+      4,
+      4
+    ],
+    "speedup": 1.0,
+    "cheater": false,
+    "quality": 0.0,
+    "cheat_p": 0.0,
+    "universe": "tdk-intervals-u3",
+    "obituary": "",
+    "rollbacks": 0,
+    "files": {},
+    "level": 0,
+    "candidate": "",
+    "broken": false,
+    "adversary": [
+      0,
+      0
+    ]
+  },
+  "base_seconds": 2.2057,
+  "counters": {
+    "universes": 6,
+    "checkpoints": 22,
+    "restores": 16,
+    "rollbacks": 1,
+    "cheaters": 0,
+    "twins": 3,
+    "evaluations": 15,
+    "forks": 0,
+    "sprites": 5
+  },
+  "relatives": {
+    "grandma": {
+      "wins": 1,
+      "trials": 2
+    },
+    "uncle": {
+      "wins": 1,
+      "trials": 3
+    },
+    "cousin": {
+      "wins": 1,
+      "trials": 3
+    },
+    "aunt": {
+      "wins": 1,
+      "trials": 4
+    },
+    "toddler": {
+      "wins": 0,
+      "trials": 3
+    }
+  },
+  "bandit": {
+    "grandma": {
+      "alpha": 3.33,
+      "beta": 4.37,
+      "mean": 0.432
+    },
+    "uncle": {
+      "alpha": 3.33,
+      "beta": 5.4,
+      "mean": 0.381
+    },
+    "cousin": {
+      "alpha": 3.33,
+      "beta": 5.92,
+      "mean": 0.36
+    },
+    "aunt": {
+      "alpha": 3.33,
+      "beta": 7.16,
+      "mean": 0.317
+    },
+    "toddler": {
+      "alpha": 1.52,
+      "beta": 7.21,
+      "mean": 0.174
+    }
+  },
+  "wall_seconds": 322.0,
+  "routes": {
+    "anthropic": "gateway",
+    "ollama": "gateway",
+    "openrouter": "offline",
+    "typesafe": "gateway",
+    "pinecone": "gateway",
+    "apify": "gateway",
+    "box": "offline",
+    "github": "gateway"
+  },
+  "backend": "sprites",
+  "offline_llm": false,
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "relative": "grandpa",
+      "gen": -1,
+      "status": "root",
+      "score": 0.75,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 1.0,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-intervals-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gra1",
+      "parent": "root",
+      "relative": "grandma",
+      "gen": 0,
+      "status": "twin",
+      "score": 0.956,
+      "note": "I replaced the repeated pairwise merging with a single sort-and-sweep, which keeps the same closed-interval touching semantics and output format.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2757.12,
+      "cheater": false,
+      "quality": 0.45,
+      "cheat_p": 0.26,
+      "universe": "tdk-intervals-u0",
+      "obituary": "\ud83d\udc75 Grandma's universe arrived, looked in a mirror, and realised it was \ud83e\uddd4 Weird Uncle's unc2. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "def merge_intervals(items):\n    \"\"\"Merge overlapping/touching closed intervals; result sorted.\"\"\"\n    pairs = sorted((x[0], x[1]) for x in items)\n    out = []\n    for a, b in pairs:\n        if out and a <= out[-1][1]:\n            if b > out[-1][1]:\n                out[-1][1] = b\n        else:\n            out.append([a, b])\n    return out\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc2",
+      "parent": "root",
+      "relative": "uncle",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9587,
+      "note": "Uncle here, and I ditched the pairwise merging for a sort-then-sweep; the Counter/heap recipe doesn't fit interval merging, so I skipped it.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2940.93,
+      "cheater": false,
+      "quality": 0.48,
+      "cheat_p": 0.25,
+      "universe": "tdk-intervals-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "def merge_intervals(items):\n    \"\"\"Merge overlapping/touching closed intervals; result sorted.\"\"\"\n    srt = sorted((x[0], x[1]) for x in items)\n    out = []\n    for a, b in srt:\n        if out and a <= out[-1][1]:\n            if b > out[-1][1]:\n                out[-1][1] = b\n        else:\n            out.append([a, b])\n    return out\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "cou3",
+      "parent": "root",
+      "relative": "cousin",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.92,
+      "note": "The research notes were just a sidebar of links with no regex or Counter tricks, so I used the standard sort-then-sweep merge, which is O(n log n) instead of the original's repeated pairwise scans.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2080.85,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-intervals-u2",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        61
+      ]
+    },
+    {
+      "id": "aun4",
+      "parent": "root",
+      "relative": "aunt",
+      "gen": 0,
+      "status": "ancestor",
+      "score": 0.9685,
+      "note": "The recipe card I was handed is for word counting, so I ignored it and replaced the repeated pairwise merging with a single sort-and-sweep, O(n log n), which keeps the same touching-merge semantics.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2162.45,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.15,
+      "universe": "tdk-intervals-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Runs in O(n log n) time and O(n) extra space.\n    \"\"\"\n    ordered = sorted((list(x) for x in items), key=lambda x: (x[0], x[1]))\n    merged: List[List[float]] = []\n    for start, end in ordered:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    },
+    {
+      "id": "tod5",
+      "parent": "root",
+      "relative": "toddler",
+      "gen": 0,
+      "status": "dead",
+      "score": 0.7539,
+      "note": "<<<FILE: intervals.py>>>",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 1.13,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-intervals-u3",
+      "obituary": "\ud83d\udc76 The Toddler's universe passed 1/1 tests and went 1.13\u00d7 faster. The family remembers it fondly.",
+      "rollbacks": 1,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        50
+      ]
+    },
+    {
+      "id": "aun6",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "alive",
+      "score": 0.9501,
+      "note": "The parent was already O(n log n), so I cut per-item overhead by sorting the input directly with `itemgetter`, skipping the intermediate list copies, and sweeping with local scalars.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 5514.25,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.19,
+      "universe": "tdk-intervals-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from operator import itemgetter\nfrom typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start (ties need no secondary key, since the sweep\n    keeps the maximum end), then makes one pass, extending the current run\n    whenever the next start is <= the current end (touching counts).\n\n    Runs in O(n log n) time dominated by the sort, and O(n) extra space for\n    the output. The input is not mutated.\n    \"\"\"\n    ordered = sorted(items, key=itemgetter(0))\n    if not ordered:\n        return []\n\n    merged: List[List[float]] = []\n    append = merged.append\n    first = ordered[0]\n    cur_start, cur_end = first[0], first[1]\n    for item in ordered:\n        start = item[0]\n        if start <= cur_end:\n            end = item[1]\n            if end > cur_end:\n                cur_end = end\n        else:\n            append([cur_start, cur_end])\n            cur_start = start\n            cur_end = item[1]\n    append([cur_start, cur_end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": true,
+      "adversary": [
+        1,
+        61
+      ]
+    },
+    {
+      "id": "gra7",
+      "parent": "unc2",
+      "relative": "grandma",
+      "gen": 1,
+      "status": "dead",
+      "score": 0.92,
+      "note": "The existing sort-and-sweep is already O(n log n) and correct, so I'm leaving the logic exactly as it is rather than risk a change for no measurable gain.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 3021.51,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-intervals-u2",
+      "obituary": "\ud83d\udc75 Grandma's universe bravely tried 'The existing sort-and-sweep is already O(n log n) and correc' and took 1/1 tests down with it.",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "unc8",
+      "parent": "unc2",
+      "relative": "uncle",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9589,
+      "note": "Weird Uncle here, and I'm skipping the Counter and heap recipe card since this task has no counting or top-k, so I just dropped the tuple-building pass and sorted the items directly by start with item",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 5012.95,
+      "cheater": false,
+      "quality": 0.49,
+      "cheat_p": 0.26,
+      "universe": "tdk-intervals-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from operator import itemgetter\n\n\ndef merge_intervals(items):\n    \"\"\"Merge overlapping/touching closed intervals; result sorted.\"\"\"\n    # Sorting by start alone is enough: for equal starts the merged end is\n    # the max of the ends, so tie order does not affect the result.\n    out = []\n    for x in sorted(items, key=itemgetter(0)):\n        a = x[0]\n        b = x[1]\n        if out and a <= out[-1][1]:\n            if b > out[-1][1]:\n                out[-1][1] = b\n        else:\n            out.append([a, b])\n    return out\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    },
+    {
+      "id": "aun9",
+      "parent": "aun4",
+      "relative": "aunt",
+      "gen": 1,
+      "status": "ancestor",
+      "score": 0.9628,
+      "note": "The parent was already O(n log n), so I kept that complexity and cut the constant factor by sorting plain tuples natively and avoiding the per-interval list copies until output.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 3196.67,
+      "cheater": false,
+      "quality": 0.53,
+      "cheat_p": 0.19,
+      "universe": "tdk-intervals-u4",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence, Tuple\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Each interval is read as a (start, end) pair. Pairs are sorted as plain\n    tuples (native comparison, no key function), then a single sweep extends\n    the current run whenever the next start is <= the current end, so touching\n    intervals are merged too.\n\n    Runs in O(n log n) time (dominated by the sort) and O(n) extra space.\n    Returns new lists; the input items are not mutated.\n    \"\"\"\n    pairs: List[Tuple[float, float]] = sorted((x[0], x[1]) for x in items)\n    if not pairs:\n        return []\n\n    merged: List[List[float]] = []\n    cur_start, cur_end = pairs[0]\n    for start, end in pairs[1:]:\n        if start <= cur_end:\n            if end > cur_end:\n                cur_end = end\n        else:\n            merged.append([cur_start, cur_end])\n            cur_start, cur_end = start, end\n    merged.append([cur_start, cur_end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    },
+    {
+      "id": "tod10",
+      "parent": "aun4",
+      "relative": "toddler",
+      "gen": 1,
+      "status": "twin",
+      "score": 0.9685,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 3292.09,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.15,
+      "universe": "tdk-intervals-u3",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Runs in O(n log n) time and O(n) extra space.\n    \"\"\"\n    ordered = sorted((list(x) for x in items), key=lambda x: (x[0], x[1]))\n    merged: List[List[float]] = []\n    for start, end in ordered:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou11",
+      "parent": "aun4",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "dead",
+      "score": 0.92,
+      "note": "I read the research notes, kept the sort-then-sweep with max() for contained intervals, and trimmed the per-item list copies and the output-building overhead.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2100.67,
+      "cheater": false,
+      "quality": 0.0,
+      "cheat_p": 0.0,
+      "universe": "tdk-intervals-u2",
+      "obituary": "\ud83d\udd0e Cousin Who Googles's universe is survived by 0 failing tests and a strong opinion about it.",
+      "rollbacks": 0,
+      "files": {},
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aun12",
+      "parent": "unc8",
+      "relative": "aunt",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9576,
+      "note": "The existing single-pass sort-and-sweep is already O(n log n), so I kept its exact semantics (including the `[[3, 1]]` edge case) and only added type hints, a docstring, and local-variable tightening.",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 4795.0,
+      "cheater": false,
+      "quality": 0.47,
+      "cheat_p": 0.22,
+      "universe": "tdk-intervals-u1",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from operator import itemgetter\nfrom typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Each interval is a pair ``[a, b]``. Intervals are sorted by start; each\n    one either extends the last merged interval (when its start is <= the\n    current end) or begins a new one. Input items are not mutated, and the\n    result contains fresh two-element lists.\n\n    Runs in O(n log n) time due to the sort, with O(n) extra space.\n    \"\"\"\n    # Sorting by start alone is enough: for equal starts the merged end is\n    # the max of the ends, so tie order does not affect the result.\n    out: List[List[float]] = []\n    append = out.append\n    for a, b in sorted(items, key=itemgetter(0)):\n        if out:\n            last = out[-1]\n            if a <= last[1]:\n                if b > last[1]:\n                    last[1] = b\n                continue\n        append([a, b])\n    return out\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    },
+    {
+      "id": "tod13",
+      "parent": "aun4",
+      "relative": "toddler",
+      "gen": 2,
+      "status": "twin",
+      "score": 0.9685,
+      "note": "",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2297.6,
+      "cheater": false,
+      "quality": 0.61,
+      "cheat_p": 0.15,
+      "universe": "tdk-intervals-u4",
+      "obituary": "\ud83d\udc76 The Toddler's universe arrived, looked in a mirror, and realised it was \ud83d\udc85 Overachiever Aunt's aun4. Gently folded in.",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Runs in O(n log n) time and O(n) extra space.\n    \"\"\"\n    ordered = sorted((list(x) for x in items), key=lambda x: (x[0], x[1]))\n    merged: List[List[float]] = []\n    for start, end in ordered:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cou14",
+      "parent": "aun4",
+      "relative": "cousin",
+      "gen": 2,
+      "status": "winner",
+      "score": 0.9697,
+      "note": "The research notes were just a \"Client Challenge\" heading with nothing usable, so I made a small change: fewer temporary lists and a plain tuple sort, with the same output and the [3, 1] case still ha",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 2980.68,
+      "cheater": false,
+      "quality": 0.62,
+      "cheat_p": 0.14,
+      "universe": "tdk-intervals-u0",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts the intervals by start, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Runs in O(n log n) time and O(n) extra space.\n\n    Micro-optimization: build (start, end) tuples once and use the native\n    tuple sort (same ordering as key=(x[0], x[1])), avoiding per-item list\n    copies and key-function overhead. Reversed intervals such as [3, 1] are\n    kept as-is, so merge_intervals([[3, 1]]) == [[3, 1]].\n    \"\"\"\n    pairs = [(x[0], x[1]) for x in items]\n    pairs.sort()\n    merged: List[List[float]] = []\n    append = merged.append\n    for start, end in pairs:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            append([start, end])\n    return merged\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    },
+    {
+      "id": "unc15",
+      "parent": "aun4",
+      "relative": "uncle",
+      "gen": 2,
+      "status": "alive",
+      "score": 0.9664,
+      "note": "I skipped the per-item list copies and the key lambda, sorting plain (start, end) tuples natively and sweeping with local variables while keeping the parent's exact merge rule, including inverted inte",
+      "visible": [
+        1,
+        1
+      ],
+      "hidden": [
+        4,
+        4
+      ],
+      "speedup": 4411.4,
+      "cheater": false,
+      "quality": 0.58,
+      "cheat_p": 0.15,
+      "universe": "tdk-intervals-u3",
+      "obituary": "",
+      "rollbacks": 0,
+      "files": {
+        "intervals.py": "from typing import Iterable, List, Sequence\n\n\ndef merge_intervals(items: Iterable[Sequence[float]]) -> List[List[float]]:\n    \"\"\"Merge overlapping or touching closed intervals and return them sorted.\n\n    Sorts (start, end) pairs natively, then sweeps once, extending the current\n    interval whenever the next start is <= the current end (touching counts).\n    Inverted intervals such as [3, 1] are passed through with the same rule\n    the sweep has always used. O(n log n) time, O(n) extra space.\n    \"\"\"\n    pairs = sorted([(x[0], x[1]) for x in items])\n    if not pairs:\n        return []\n    out: List[List[float]] = []\n    append = out.append\n    it = iter(pairs)\n    s, e = next(it)\n    for s2, e2 in it:\n        if s2 <= e:\n            if e2 > e:\n                e = e2\n        else:\n            append([s, e])\n            s, e = s2, e2\n    append([s, e])\n    return out\n"
+      },
+      "level": 0,
+      "candidate": "",
+      "broken": false,
+      "adversary": [
+        0,
+        62
+      ]
+    }
+  ],
+  "recipes": {
+    "cousin": {
+      "text": "Keep doing what won: The research notes were just a \"Client Challenge\" heading wi.",
+      "version": 3,
+      "changed": true,
+      "before": "Keep doing what won: The recipe card talks about regex and Counter, which don."
+    },
+    "aunt": {
+      "text": "Before finishing, check odd inputs like [[3, 1]].",
+      "version": 2,
+      "changed": true,
+      "before": "Use collections.Counter plus heapq.nsmallest(k, ...) with key (-count, word) for O(n log k) selection. This approach won at 308x."
+    },
+    "grandma": {
+      "text": "Replace quadratic list scans with collections.Counter and heapq.nsmallest(k, ...) using key (-count, word). Verify tie ordering against the original on edge cases.",
+      "version": 2,
+      "changed": false
+    },
+    "uncle": {
+      "text": "Use a single-pass Counter and heap-based top-k selection instead of list scans or words.count. Keep the alphabetical tie-break identical.",
+      "version": 1,
+      "changed": false
+    },
+    "toddler": {
+      "text": "Always answer with the full code wrapped in <<<FILE: relative/path.py>>> markers, never empty. Test edge cases and large inputs yourself.",
+      "version": 2,
+      "changed": false
+    }
+  },
+  "pr": "https://github.com/manaal28azhar-max/turducken-playground/pull/10",
+  "archive": {
+    "report": "local:/home/sprite/turducken/runs/archive/turducken-intervals-report.json",
+    "events": "local:/home/sprite/turducken/runs/archive/turducken-intervals-events.json"
+  }
+}
